@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>常胜阁 · 荣耀战绩馆</title>
+  <meta name="description" content="常胜阁——馆主的私人战绩荣耀馆。麻将、扑克、桌游……每一场胜利都被郑重收藏。">
+  <meta name="theme-color" content="#070605">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://larbert.github.io/victory-hall/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="常胜阁">
+  <meta property="og:title" content="常胜阁 · 荣耀战绩馆">
+  <meta property="og:description" content="牌桌会散场，战绩不会。点进来，看看馆主最近又赢了谁。">
+  <meta property="og:url" content="https://larbert.github.io/victory-hall/">
+  <meta property="og:image" content="https://larbert.github.io/victory-hall/assets/img/og-cover.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="常胜阁 · 暗金荣耀战绩馆">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="常胜阁 · 荣耀战绩馆">
+  <meta name="twitter:description" content="牌桌会散场，战绩不会。点进来，看看馆主最近又赢了谁。">
+  <meta name="twitter:image" content="https://larbert.github.io/victory-hall/assets/img/og-cover.png">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/cinzel-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/hall.css">
+</head>
+<body class="page-hall">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <div class="mode-banner" id="modeBanner" role="status" hidden></div>
+
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="返回展馆顶部">
+        <span class="brand-seal" id="brandSeal" aria-hidden="true">胜</span>
+        <span class="brand-text">
+          <span class="brand-cn" id="brandName">常胜阁</span>
+          <span class="brand-en">THE VICTORY HALL</span>
+        </span>
+      </a>
+      <nav class="site-nav" id="siteNav" aria-label="主导航">
+        <a href="#overview">荣耀总览</a>
+        <a href="#featured">封神时刻</a>
+        <a href="#games">战绩版图</a>
+        <a href="#timeline">战报长廊</a>
+        <a href="#share">炫耀一下</a>
+      </nav>
+      <div class="header-actions">
+        <button class="btn btn-gold btn-sm header-share" id="headerShareBtn" type="button">
+          <span class="ico" data-icon="share"></span>分享战绩
+        </button>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="打开导航菜单" aria-expanded="false" aria-controls="siteNav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    <!-- ================= 首屏 ================= -->
+    <section class="hero" id="top" aria-labelledby="heroTitle">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-arch" aria-hidden="true"></div>
+      <div class="dust-field" id="dustField" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-kicker reveal">
+            <span class="kicker-line"></span>THE VICTORY HALL<span class="kicker-dot">◆</span><span class="kicker-cn">荣耀档案</span>
+          </p>
+          <h1 class="hero-title reveal" id="heroTitle" style="--delay: 80ms">常胜阁</h1>
+          <p class="hero-en-title reveal" style="--delay: 140ms">HALL OF VICTORIES</p>
+          <div class="hero-owner reveal" style="--delay: 200ms">
+            <span class="owner-diamond" aria-hidden="true"></span>
+            <span id="heroOwner">馆主 · 常胜将军</span>
+            <span class="owner-est">EST. <span id="heroEstablished">2026</span></span>
+          </div>
+          <p class="hero-motto reveal" style="--delay: 260ms">
+            <span class="quote-mark" aria-hidden="true">“</span><span id="heroMotto">牌桌会散场，战绩不会。</span><span class="quote-mark" aria-hidden="true">”</span>
+          </p>
+          <p class="hero-summary reveal" id="heroSummary" style="--delay: 320ms">正在翻阅荣耀档案……</p>
+          <div class="hero-actions reveal" style="--delay: 380ms" id="heroActions">
+            <button class="btn btn-gold btn-lg" id="heroShareBtn" type="button">
+              <span class="ico" data-icon="image"></span>生成炫耀海报
+            </button>
+            <a class="btn btn-ghost btn-lg" href="#games" id="heroExploreBtn">
+              查看战绩版图<span class="ico" data-icon="arrow-right"></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-stage reveal" style="--delay: 220ms">
+          <div class="emblem-glow" aria-hidden="true"></div>
+          <div class="emblem" id="heroEmblem" data-digits="1">
+            <svg class="emblem-svg" viewBox="0 0 560 560" role="img" aria-label="荣耀连胜徽章">
+              <defs>
+                <linearGradient id="emblemGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#705226"/>
+                  <stop offset="0.24" stop-color="#f3d48e"/>
+                  <stop offset="0.5" stop-color="#a77a39"/>
+                  <stop offset="0.76" stop-color="#e5bb6b"/>
+                  <stop offset="1" stop-color="#6b4c24"/>
+                </linearGradient>
+                <radialGradient id="emblemCore" cx="42%" cy="36%" r="68%">
+                  <stop offset="0" stop-color="#2b2012"/>
+                  <stop offset="0.52" stop-color="#15100a"/>
+                  <stop offset="1" stop-color="#080605"/>
+                </radialGradient>
+              </defs>
+              <circle cx="280" cy="280" r="270" fill="none" stroke="url(#emblemGold)" stroke-width="1" opacity="0.45"/>
+              <circle cx="280" cy="280" r="260" fill="none" stroke="url(#emblemGold)" stroke-width="1.6" opacity="0.8"/>
+              <g class="emblem-ticks">
+                <circle cx="280" cy="280" r="243" fill="none" stroke="url(#emblemGold)" stroke-width="11" stroke-dasharray="1.35 10.3" opacity="0.55"/>
+              </g>
+              <circle cx="280" cy="280" r="232" fill="none" stroke="url(#emblemGold)" stroke-width="2.4"/>
+              <circle cx="280" cy="280" r="222" fill="none" stroke="url(#emblemGold)" stroke-width="0.8" opacity="0.6"/>
+              <circle cx="280" cy="280" r="178" fill="url(#emblemCore)" stroke="url(#emblemGold)" stroke-width="1.6"/>
+              <circle cx="280" cy="280" r="169" fill="none" stroke="url(#emblemGold)" stroke-width="0.8" opacity="0.42" stroke-dasharray="1 5.4"/>
+              <g fill="#0d0a07" stroke="url(#emblemGold)" stroke-width="1.6">
+                <path d="M48 280 l9 -9 9 9 -9 9 z"/>
+                <path d="M494 280 l9 -9 9 9 -9 9 z"/>
+                <path d="M280 48 l9 -9 9 9 -9 9 z"/>
+                <path d="M280 494 l9 -9 9 9 -9 9 z"/>
+              </g>
+              <g fill="#f3d48e">
+                <path d="M48 280 l3.5 -3.5 3.5 3.5 -3.5 3.5 z"/>
+                <path d="M494 280 l3.5 -3.5 3.5 3.5 -3.5 3.5 z"/>
+                <path d="M280 48 l3.5 -3.5 3.5 3.5 -3.5 3.5 z"/>
+                <path d="M280 494 l3.5 -3.5 3.5 3.5 -3.5 3.5 z"/>
+              </g>
+              <!-- 装饰艺术风格皇冠 -->
+              <g fill="none" stroke="url(#emblemGold)" stroke-width="2.4" stroke-linejoin="round">
+                <path d="M236 165 L236 136 L258 152 L280 122 L302 152 L324 136 L324 165 Z" fill="rgba(226,188,106,0.1)"/>
+                <path d="M233 172 L327 172" stroke-width="1.2" opacity="0.65"/>
+              </g>
+              <g fill="#f4d993">
+                <path d="M280 115 l5 6 -5 6 -5 -6 z"/>
+                <path d="M236 128 l3.5 4 -3.5 4 -3.5 -4 z"/>
+                <path d="M324 128 l3.5 4 -3.5 4 -3.5 -4 z"/>
+                <path d="M280 120 l2.2 3 -2.2 3 -2.2 -3 z" fill="#fff4d2"/>
+              </g>
+              <!-- 底部铭文 -->
+              <text x="280" y="411" text-anchor="middle" fill="#b28e50" opacity="0.82" font-family="Cinzel, Georgia, serif" font-weight="600" font-size="15" letter-spacing="5.2">VICTORY HALL</text>
+              <path d="M231 432 l6 -6 6 6 -6 6 z" fill="none" stroke="#a27b3e" stroke-width="1.1" opacity="0.65"/>
+              <path d="M317 432 l6 -6 6 6 -6 6 z" fill="none" stroke="#a27b3e" stroke-width="1.1" opacity="0.65"/>
+              <circle cx="280" cy="432" r="2" fill="#d9ac5f"/>
+            </svg>
+            <span class="emblem-label" id="emblemLabel">荣耀启幕</span>
+            <span class="emblem-number is-empty" id="emblemNumber" aria-live="polite">—</span>
+            <span class="emblem-unit" id="emblemUnit">虚位以待</span>
+            <span class="emblem-spark s1" aria-hidden="true"></span>
+            <span class="emblem-spark s2" aria-hidden="true"></span>
+            <span class="emblem-spark s3" aria-hidden="true"></span>
+          </div>
+          <div class="stage-ribbon">馆主战绩 · 童叟无欺</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 荣耀总览 ================= -->
+    <section class="section overview" id="overview" aria-labelledby="overviewTitle" hidden>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">HALL OF HONOR</p>
+          <h2 class="section-title" id="overviewTitle">荣耀总览</h2>
+          <p class="section-desc" id="overviewDesc">数字不会说谎。它们只负责记录，馆主是怎么一场一场赢下来的。</p>
+          <div class="section-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+        </div>
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= 封神时刻 ================= -->
+    <section class="section featured-section" id="featured" aria-labelledby="featuredTitle" hidden>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">SIGNATURE VICTORIES</p>
+          <h2 class="section-title" id="featuredTitle">封神时刻</h2>
+          <p class="section-desc">有些牌局值得被反复提起。比如这一场。</p>
+          <div class="section-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+        </div>
+        <div class="featured-layout" id="featuredLayout"></div>
+      </div>
+    </section>
+
+    <!-- ================= 战绩版图 ================= -->
+    <section class="section games-section" id="games" aria-labelledby="gamesTitle" hidden>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">THE CONQUEST MAP</p>
+          <h2 class="section-title" id="gamesTitle">战绩版图</h2>
+          <p class="section-desc" id="gamesDesc">不挑战场，只挑胜利。从牌桌到桌面，每一块版图都有名字。</p>
+          <div class="section-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+        </div>
+        <div class="games-grid" id="gamesGrid"></div>
+      </div>
+    </section>
+
+    <!-- ================= 战报长廊 ================= -->
+    <section class="section timeline-section" id="timeline" aria-labelledby="timelineTitle" hidden>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">CHRONICLES OF VICTORY</p>
+          <h2 class="section-title" id="timelineTitle">战报长廊</h2>
+          <p class="section-desc">每一场都有日期、有比分、有对手。欢迎逐条核对，反正结果不会变。</p>
+          <div class="section-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+        </div>
+        <div class="timeline-filters reveal" id="timelineFilters" role="group" aria-label="按游戏类别筛选战报"></div>
+        <div class="timeline-list" id="timelineList"></div>
+        <div class="timeline-more" id="timelineMoreWrap" hidden>
+          <button class="btn btn-ghost" id="timelineMoreBtn" type="button">
+            展开更多战报<span class="ico" data-icon="arrow-down"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 手下败将 ================= -->
+    <section class="section rivals-section" id="rivals" aria-labelledby="rivalsTitle" hidden>
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">THE HALL OF VANQUISHED</p>
+          <h2 class="section-title" id="rivalsTitle">手下败将</h2>
+          <p class="section-desc">以下名单由馆主本人友情记录。排名按败北次数，不分先后——反正都输了。</p>
+          <div class="section-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>
+        </div>
+        <div class="rivals-layout">
+          <div class="rivals-summary reveal">
+            <span class="rivals-crown" aria-hidden="true"><span class="ico" data-icon="crown"></span></span>
+            <div class="rivals-big"><span id="rivalsBigNum">0</span><span class="unit">位</span></div>
+            <p class="rivals-big-label">荣誉见证人</p>
+            <p class="rivals-quote">他们的每一次叹息，<br>都是馆主胜利的注脚。</p>
+          </div>
+          <ol class="rivals-list" id="rivalsList" aria-label="败者名录"></ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 空馆状态 ================= -->
+    <section class="section empty-section" id="emptyState" aria-labelledby="emptyTitle" hidden>
+      <div class="container">
+        <div class="empty-card reveal">
+          <div class="empty-emblem" aria-hidden="true"><span class="ico" data-icon="trophy"></span></div>
+          <p class="eyebrow">THE STORY BEGINS</p>
+          <h2 id="emptyTitle">荣耀馆虚位以待</h2>
+          <p class="empty-lead">第一场胜利，就是传奇的序章。</p>
+          <p class="empty-text" id="emptyText">馆主尚未录入战绩。无论是麻将桌上的自摸、牌局里的绝杀，还是桌游桌上的翻盘，都值得被郑重收藏。</p>
+          <div class="empty-actions">
+            <a class="btn btn-gold btn-lg" href="admin.html" id="emptyAdminLink"><span class="ico" data-icon="edit"></span>馆主入口 · 录入第一场胜利</a>
+            <a class="btn btn-ghost btn-lg" href="?demo=1" id="emptyDemoLink">先看演示效果<span class="ico" data-icon="arrow-right"></span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 分享 ================= -->
+    <section class="section share-section" id="share" aria-labelledby="shareTitle" hidden>
+      <div class="container">
+        <div class="share-panel reveal">
+          <div class="share-copy">
+            <p class="eyebrow is-left">SPREAD THE GLORY</p>
+            <h2 class="share-title" id="shareTitle">胜利，不该只有你知道。</h2>
+            <p class="share-desc">生成一张暗金战绩海报，发到群聊、朋友圈、小红书或任何地方；或者直接把展馆链接甩过去，让事实自己说话。</p>
+            <div class="share-actions">
+              <button class="btn btn-gold btn-lg" id="posterBtn" type="button">
+                <span class="ico" data-icon="image"></span>生成炫耀海报
+              </button>
+              <button class="btn btn-ghost btn-lg" id="copyLinkBtn" type="button">
+                <span class="ico" data-icon="link"></span>复制展馆链接
+              </button>
+            </div>
+            <p class="share-hint">海报为 1080 × 1440 高清 PNG，自带二维码与最新战绩；朋友圈、群聊、X、小红书都能发。</p>
+          </div>
+          <div class="share-visual">
+            <div class="poster-mock">
+              <canvas id="posterMini" width="540" height="720" aria-label="战绩海报预览" role="img"></canvas>
+            </div>
+            <p class="poster-mock-caption">海报实时预览 · 数据来自本馆</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= 页脚 ================= -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#top" aria-label="常胜阁 首页">
+            <span class="brand-seal" aria-hidden="true">胜</span>
+            <span class="brand-text">
+              <span class="brand-cn" id="footerBrandName">常胜阁</span>
+              <span class="brand-en">THE VICTORY HALL</span>
+            </span>
+          </a>
+          <p class="footer-motto" id="footerMotto">“牌桌会散场，战绩不会。”</p>
+        </div>
+        <div class="footer-meta">
+          <p id="footerNote">本站战绩由馆主本人手工录入 · 如有不服，牌桌上见。</p>
+          <p class="footer-update" id="footerUpdated">正在读取更新记录……</p>
+        </div>
+        <div class="footer-actions">
+          <a class="footer-admin" href="admin.html" id="footerAdminLink">
+            <span class="ico" data-icon="lock"></span>馆主入口 · 战绩录入与发布
+          </a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span id="footerCopyright">© 2026 常胜阁 · 保留所有胜利的解释权</span>
+        <span class="latin">CRAFTED IN OBSIDIAN &amp; GOLD</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= 海报弹窗 ================= -->
+  <dialog class="poster-dialog" id="posterDialog" aria-labelledby="posterDialogTitle">
+    <div class="poster-modal">
+      <button class="dialog-close" id="posterDialogClose" type="button" aria-label="关闭海报弹窗"><span class="ico" data-icon="close"></span></button>
+      <div class="poster-modal-head">
+        <p class="eyebrow">YOUR VICTORY, FRAMED</p>
+        <h2 id="posterDialogTitle">炫耀海报已就绪</h2>
+        <p id="posterDialogDesc">保存图片，发到任何你想让朋友看到的地方。</p>
+      </div>
+      <div class="poster-preview-wrap" id="posterPreviewWrap">
+        <div class="poster-loading" id="posterLoading">正在把胜利装进画框……</div>
+        <img id="posterPreviewImg" alt="常胜阁战绩海报" hidden>
+      </div>
+      <div class="poster-modal-actions">
+        <button class="btn btn-gold" id="downloadPosterBtn" type="button" disabled>
+          <span class="ico" data-icon="download"></span>下载高清海报
+        </button>
+        <button class="btn btn-ghost" id="sharePosterBtn" type="button" hidden>
+          <span class="ico" data-icon="share"></span>系统分享海报
+        </button>
+        <button class="btn btn-ghost" id="copyPosterLinkBtn" type="button">
+          <span class="ico" data-icon="link"></span>复制展馆链接
+        </button>
+      </div>
+      <p class="poster-tip" id="posterTip">建议保存原图后发送。微信内如果无法直接下载，可以长按图片保存到相册。</p>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="false"></div>
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:999;background:#070605;color:#f2e8d5;display:grid;place-items:center;padding:24px;text-align:center;font-family:sans-serif;line-height:1.9;">常胜阁需要启用 JavaScript 才能翻阅战绩档案。<br>请在浏览器设置中允许 JavaScript 后刷新页面。</div>
+  </noscript>
+  <script type="module" src="assets/js/hall.js"></script>
+</body>
+</html>

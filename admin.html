@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>馆主工作台 · 常胜阁</title>
+  <meta name="description" content="常胜阁馆主工作台：录入战绩、生成海报、发布到公网展馆。">
+  <meta name="theme-color" content="#070605">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://larbert.github.io/victory-hall/">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body class="page-admin">
+  <a class="skip-link" href="#adminMain">跳到工作台</a>
+
+  <header class="admin-header">
+    <div class="container admin-header-inner">
+      <a class="brand" href="./" aria-label="返回展馆首页">
+        <span class="brand-seal" aria-hidden="true">胜</span>
+        <span class="brand-text">
+          <span class="brand-cn" id="adminBrandName">馆主工作台</span>
+          <span class="brand-en">KEEPER'S DESK · THE VICTORY HALL</span>
+        </span>
+      </a>
+      <div class="admin-header-actions">
+        <span class="save-state" id="saveState" role="status" aria-live="polite"><span class="state-dot"></span><span id="saveStateText">正在读取档案…</span></span>
+        <a class="btn btn-ghost btn-sm" href="./?preview=1" target="_blank" rel="noopener">
+          <span class="ico" data-icon="eye"></span>本机预览
+        </a>
+        <a class="btn btn-gold btn-sm" href="https://larbert.github.io/victory-hall/" id="publicLink" target="_blank" rel="noopener">
+          <span class="ico" data-icon="external"></span>线上展馆
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main" id="adminMain">
+    <section class="admin-hero">
+      <div class="admin-hero-copy">
+        <p class="eyebrow is-left">KEEPER'S DESK · 馆主专属</p>
+        <h1 id="adminGreeting">晚上好，馆主。</h1>
+        <p class="admin-sub" id="adminSub">每一场胜利，都值得被郑重收藏。今天又赢了谁？</p>
+      </div>
+      <div class="admin-quick-stats" aria-label="草稿摘要">
+        <div class="quick-stat">
+          <span class="quick-label">草稿收录</span>
+          <span class="quick-value"><b id="quickRecords">0</b><small>场</small></span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-label">其中胜场</span>
+          <span class="quick-value"><b id="quickWins">0</b><small>胜</small></span>
+        </div>
+        <div class="quick-stat">
+          <span class="quick-label">发布状态</span>
+          <span class="quick-value quick-value-text"><b id="quickPending">读取中</b></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="demo-draft-alert" id="demoDraftAlert" role="alert" hidden>
+      <span class="ico" data-icon="info"></span>
+      <span id="demoDraftText">当前草稿包含演示数据，仅供预览；发布真实战绩前请先清除演示数据。</span>
+      <button class="text-btn" type="button" id="clearDemoBtn">清除演示数据</button>
+    </div>
+
+    <div class="admin-tabs" role="tablist" aria-label="工作台导航">
+      <button class="admin-tab" type="button" role="tab" id="tab-records" aria-controls="panel-records" aria-selected="true" data-tab="records">
+        <span class="ico" data-icon="edit"></span>战绩管理
+      </button>
+      <button class="admin-tab" type="button" role="tab" id="tab-publish" aria-controls="panel-publish" aria-selected="false" tabindex="-1" data-tab="publish">
+        <span class="ico" data-icon="upload"></span>发布与备份
+      </button>
+      <button class="admin-tab" type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false" tabindex="-1" data-tab="profile">
+        <span class="ico" data-icon="bookmark"></span>馆主铭牌
+      </button>
+    </div>
+
+    <!-- ================= 战绩管理 ================= -->
+    <section class="admin-panel" id="panel-records" role="tabpanel" aria-labelledby="tab-records" tabindex="0">
+      <div class="records-grid">
+        <div class="records-column">
+          <div class="records-toolbar card">
+            <label class="search-box" for="adminSearch">
+              <span class="ico" data-icon="sparkle"></span>
+              <input type="search" id="adminSearch" placeholder="搜索游戏、标题、对手、标签……" autocomplete="off" aria-label="搜索草稿中的战绩">
+            </label>
+            <select id="adminCategoryFilter" class="select-input" aria-label="按游戏类别筛选">
+              <option value="all">全部类别</option>
+            </select>
+            <button class="btn btn-gold btn-sm" type="button" id="addRecordBtn">
+              <span class="ico" data-icon="plus"></span>记一场胜利
+            </button>
+          </div>
+          <div class="list-meta">
+            <p id="listCount" role="status" aria-live="polite">正在整理战绩……</p>
+            <p class="list-tip">所有改动会自动保存为本机草稿，发布后朋友才能看到。</p>
+          </div>
+          <div class="admin-records-list" id="adminRecordsList"></div>
+        </div>
+
+        <aside class="form-column" aria-label="战绩录入表单">
+          <form class="record-form card" id="recordForm" novalidate autocomplete="off">
+            <div class="form-head">
+              <div>
+                <p class="form-step" id="formStep">NEW ENTRY · 新战绩</p>
+                <h2 id="formTitle">记一场胜利</h2>
+              </div>
+              <span class="form-head-seal" aria-hidden="true">胜</span>
+            </div>
+
+            <p class="form-error-banner" id="formError" role="alert" hidden></p>
+
+            <div class="field" data-field="game">
+              <label for="f-game">游戏名称 <em>*</em></label>
+              <input type="text" id="f-game" name="game" maxlength="24" list="gamePresets" placeholder="麻将 / 掼蛋 / 卡坦岛 / 德州扑克……" autocomplete="off" required>
+              <datalist id="gamePresets"></datalist>
+              <p class="field-error" id="err-game" data-error="game" hidden></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field" data-field="category">
+                <label for="f-category">类别</label>
+                <select id="f-category" name="category"></select>
+                <p class="field-error" id="err-category" data-error="category" hidden></p>
+              </div>
+              <div class="field" data-field="date">
+                <label for="f-date">对局日期 <em>*</em></label>
+                <input type="date" id="f-date" name="date" required>
+                <p class="field-error" id="err-date" data-error="date" hidden></p>
+              </div>
+            </div>
+
+            <fieldset class="field" data-field="result">
+              <legend>本场结果 <em>*</em></legend>
+              <div class="segmented" id="resultSegmented">
+                <label class="segment segment-win">
+                  <input type="radio" name="result" id="f-result-win" value="win" checked>
+                  <span>胜</span>
+                </label>
+                <label class="segment segment-draw">
+                  <input type="radio" name="result" id="f-result-draw" value="draw">
+                  <span>平</span>
+                </label>
+                <label class="segment segment-loss">
+                  <input type="radio" name="result" id="f-result-loss" value="loss">
+                  <span>负</span>
+                </label>
+              </div>
+              <p class="field-hint">平局与失利也会计入胜率——真实，才更有说服力。</p>
+              <p class="field-error" id="err-result" data-error="result" hidden></p>
+            </fieldset>
+
+            <div class="field" data-field="score">
+              <label for="f-score">战果 / 比分 <span class="optional">选填</span></label>
+              <input type="text" id="f-score" name="score" maxlength="48" placeholder="如：筹码 4,200 : 0、净胜 86 分、3 : 1" autocomplete="off">
+              <p class="field-error" id="err-score" data-error="score" hidden></p>
+            </div>
+
+            <div class="field" data-field="opponents">
+              <label for="f-opponents">对手 <span class="optional">选填</span></label>
+              <input type="text" id="f-opponents" name="opponents" placeholder="老张、阿伟、小陈（用顿号或逗号分隔）" autocomplete="off">
+              <p class="field-hint">填写后会进入“手下败将”名录，也方便以后搜索。</p>
+              <p class="field-error" id="err-opponents" data-error="opponents" hidden></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field" data-field="duration">
+                <label for="f-duration">用时（分钟）<span class="optional">选填</span></label>
+                <input type="number" id="f-duration" name="duration" min="1" max="1440" step="1" inputmode="numeric" placeholder="如 120">
+                <p class="field-error" id="err-duration" data-error="duration" hidden></p>
+              </div>
+              <div class="field" data-field="tags">
+                <label for="f-tags">标签 <span class="optional">选填</span></label>
+                <input type="text" id="f-tags" name="tags" placeholder="自摸、逆风翻盘、零封">
+                <p class="field-error" id="err-tags" data-error="tags" hidden></p>
+              </div>
+            </div>
+
+            <div class="field" data-field="title">
+              <label for="f-title">一句话战报 <span class="optional">选填</span></label>
+              <input type="text" id="f-title" name="title" maxlength="60" placeholder="如：年终总冠军，筹码全收" autocomplete="off">
+              <p class="field-error" id="err-title" data-error="title" hidden></p>
+            </div>
+
+            <div class="field" data-field="story">
+              <label for="f-story">高光详情 <span class="optional">选填</span></label>
+              <div class="textarea-wrap">
+                <textarea id="f-story" name="story" rows="3" maxlength="600" placeholder="发生了什么？写下最值得炫耀的那一幕。"></textarea>
+                <span class="char-count"><span id="storyCount">0</span>/600</span>
+              </div>
+              <p class="field-error" id="err-story" data-error="story" hidden></p>
+            </div>
+
+            <label class="switch-row" for="f-featured">
+              <input type="checkbox" id="f-featured" name="featured">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span class="switch-copy">
+                <b>设为封神时刻</b>
+                <small>将在展馆首页“封神时刻”重点展示。</small>
+              </span>
+            </label>
+
+            <div class="form-actions">
+              <button class="btn btn-gold btn-lg btn-grow" type="submit" id="saveRecordBtn">
+                <span class="ico" data-icon="save"></span>收入荣耀馆
+              </button>
+              <button class="btn btn-ghost btn-lg" type="button" id="cancelEditBtn" hidden>取消修改</button>
+            </div>
+            <p class="form-footnote"><span class="ico" data-icon="shield"></span>草稿自动保存在此浏览器；公开展馆只展示你发布过的版本。</p>
+          </form>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= 发布与备份 ================= -->
+    <section class="admin-panel" id="panel-publish" role="tabpanel" aria-labelledby="tab-publish" tabindex="0" hidden>
+      <div class="publish-grid">
+        <section class="card publish-card" aria-labelledby="publishHeading">
+          <div class="card-head">
+            <span class="card-icon" aria-hidden="true"><span class="ico" data-icon="upload"></span></span>
+            <div>
+              <h2 id="publishHeading">发布到公网展馆</h2>
+              <p>把当前草稿写入你的 GitHub 仓库，GitHub Pages 会自动更新公开展馆。朋友看到的永远是你最近一次发布的版本。</p>
+            </div>
+          </div>
+
+          <div class="publish-status" id="publishStatus">
+            <span class="status-dot" aria-hidden="true"></span>
+            <div>
+              <b id="publishStateTitle">正在检查草稿状态…</b>
+              <span id="publishStateDetail">请稍候</span>
+            </div>
+          </div>
+
+          <div class="notice is-warn" id="publishDemoNotice" hidden>
+            <b>当前草稿含有演示数据，已禁止发布。</b>演示战绩只用于预览效果，不能出现在真实展馆。请先在“战绩管理”中清除演示数据，或只保留你录入的真实战绩。
+          </div>
+
+          <div class="field-grid two">
+            <div class="field">
+              <label for="publishRepo">GitHub 仓库（owner/repo）</label>
+              <input type="text" id="publishRepo" name="repo" value="larbert/victory-hall" spellcheck="false" autocomplete="off">
+              <p class="field-error" id="err-repo" hidden></p>
+            </div>
+            <div class="field">
+              <label for="publishBranch">分支</label>
+              <input type="text" id="publishBranch" name="branch" value="main" spellcheck="false" autocomplete="off">
+              <p class="field-error" id="err-branch" hidden></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="publishToken">GitHub 发布令牌（Fine-grained token）</label>
+            <div class="token-wrap">
+              <input type="password" id="publishToken" name="token" placeholder="github_pat_…（仅保存在你的浏览器）" autocomplete="off" spellcheck="false">
+              <button type="button" class="token-toggle" id="toggleTokenBtn" aria-label="显示或隐藏令牌"><span class="ico" data-icon="eye"></span></button>
+            </div>
+            <p class="field-hint">令牌只保存在这台设备的浏览器里，仅用于向 api.github.com 提交战绩文件；不会写进源码、导出备份或公开页面。</p>
+          </div>
+
+          <label class="checkbox-row" for="rememberToken">
+            <input type="checkbox" id="rememberToken">
+            <span>在这台设备上记住令牌（下次打开无需重输；公用电脑请勿勾选）</span>
+          </label>
+
+          <details class="help-details">
+            <summary>如何获取只属于这个仓库的发布令牌？</summary>
+            <ol>
+              <li>打开 GitHub 的 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained personal access token</a> 创建页（需已登录 larbert）。</li>
+              <li>Token name 填 <code>victory-hall-publisher</code>；Expiration 选一个你方便续期的时长（例如 90 天）。</li>
+              <li>Repository access 选择 <b>Only select repositories</b>，只勾选 <code>larbert/victory-hall</code>。</li>
+              <li>Permissions → Repository permissions → 找到 <b>Contents</b>，设为 <b>Read and write</b>；其他权限全部保持 No access。</li>
+              <li>点击 Generate token，把生成的那一串 <code>github_pat_…</code> 粘贴到上方输入框。它只会出现一次，请当场保存。</li>
+            </ol>
+            <p class="help-note">没有令牌也能先在本机录入和预览；需要更新公网展馆时再回来发布即可。</p>
+          </details>
+
+          <div class="publish-actions">
+            <button class="btn btn-gold btn-lg" type="button" id="publishBtn">
+              <span class="ico" data-icon="upload"></span>发布到线上
+            </button>
+            <button class="btn btn-ghost" type="button" id="pullBtn">
+              <span class="ico" data-icon="refresh"></span>拉取线上版本
+            </button>
+            <button class="btn btn-text" type="button" id="forgetTokenBtn">清除已保存的令牌</button>
+          </div>
+          <p class="publish-hint">发布后通常 1–2 分钟生效。若你换过仓库名，请确保本仓库的 GitHub Pages 已开启（Settings → Pages → Source: Deploy from a branch → main / (root)）。公开地址：<a id="publicUrlText" href="https://larbert.github.io/victory-hall/" target="_blank" rel="noopener">larbert.github.io/victory-hall/</a></p>
+          <div class="publish-log" id="publishLog" aria-live="polite" hidden></div>
+        </section>
+
+        <section class="card backup-card" aria-labelledby="backupHeading">
+          <div class="card-head">
+            <span class="card-icon" aria-hidden="true"><span class="ico" data-icon="shield"></span></span>
+            <div>
+              <h2 id="backupHeading">备份与草稿</h2>
+              <p>数据掌握在你自己手里。随时导出备份，或把备份迁移到另一台设备。</p>
+            </div>
+          </div>
+          <div class="backup-actions">
+            <button class="btn btn-ghost btn-block" type="button" id="exportBtn">
+              <span class="ico" data-icon="download"></span>导出草稿备份（JSON）
+            </button>
+            <button class="btn btn-ghost btn-block" type="button" id="importBtn">
+              <span class="ico" data-icon="upload"></span>导入备份并替换草稿
+            </button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+            <button class="btn btn-ghost btn-block" type="button" id="loadDemoBtn">
+              <span class="ico" data-icon="sparkle"></span>载入演示数据（仅供预览）
+            </button>
+          </div>
+          <div class="backup-divider" aria-hidden="true"></div>
+          <div class="backup-note">
+            <p><b>演示数据</b>会被逐条打上标记，工作台和公开展馆都会明确提示，并且禁止发布。体验完请点“清除演示数据”。</p>
+            <p><b>草稿</b>只存在当前浏览器。换电脑或清理浏览器数据前，记得先导出备份，或直接发布到线上。</p>
+          </div>
+          <div class="backup-divider" aria-hidden="true"></div>
+          <div class="backup-actions backup-actions-row">
+            <button class="btn btn-text" type="button" id="clearDraftBtn">清空本机草稿（不影响线上）</button>
+            <button class="btn btn-text" type="button" id="restoreOnlineBtn">用线上版本覆盖草稿</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ================= 馆主铭牌 ================= -->
+    <section class="admin-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0" hidden>
+      <div class="profile-grid">
+        <form class="card profile-form" id="profileForm" novalidate autocomplete="off">
+          <div class="card-head">
+            <span class="card-icon" aria-hidden="true"><span class="ico" data-icon="bookmark"></span></span>
+            <div>
+              <h2>馆主铭牌</h2>
+              <p>这些文字会出现在展馆首页、页脚和每张炫耀海报上。改完记得发布才会在公网生效。</p>
+            </div>
+          </div>
+          <div class="field-grid two">
+            <div class="field">
+              <label for="p-siteName">展馆名称 <em>*</em></label>
+              <input type="text" id="p-siteName" name="siteName" maxlength="12" placeholder="常胜阁">
+              <p class="field-error" id="err-profile-siteName" hidden></p>
+            </div>
+            <div class="field">
+              <label for="p-established">建馆年份</label>
+              <input type="text" id="p-established" name="established" maxlength="12" placeholder="2026">
+              <p class="field-error" id="err-profile-established" hidden></p>
+            </div>
+            <div class="field">
+              <label for="p-ownerName">馆主称呼 <em>*</em></label>
+              <input type="text" id="p-ownerName" name="ownerName" maxlength="12" placeholder="馆主">
+              <p class="field-error" id="err-profile-ownerName" hidden></p>
+            </div>
+            <div class="field">
+              <label for="p-ownerTitle">头衔 / 称号 <em>*</em></label>
+              <input type="text" id="p-ownerTitle" name="ownerTitle" maxlength="16" placeholder="常胜将军">
+              <p class="field-error" id="err-profile-ownerTitle" hidden></p>
+            </div>
+          </div>
+          <div class="field">
+            <label for="p-motto">座右铭 <em>*</em></label>
+            <input type="text" id="p-motto" name="motto" maxlength="40" placeholder="牌桌会散场，战绩不会。">
+            <p class="field-error" id="err-profile-motto" hidden></p>
+          </div>
+          <div class="field">
+            <label for="p-footerNote">页脚宣言 <em>*</em></label>
+            <input type="text" id="p-footerNote" name="footerNote" maxlength="60" placeholder="本站战绩由馆主本人手工录入 · 如有不服，牌桌上见。">
+            <p class="field-error" id="err-profile-footerNote" hidden></p>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-gold btn-lg btn-grow" type="submit" id="profileSaveBtn">
+              <span class="ico" data-icon="save"></span>保存铭牌到草稿
+            </button>
+            <button class="btn btn-ghost btn-lg" type="button" id="profileResetBtn">恢复默认文字</button>
+          </div>
+        </form>
+
+        <aside class="profile-preview-wrap" aria-label="铭牌效果预览">
+          <p class="eyebrow is-left">LIVE PREVIEW</p>
+          <div class="profile-preview" id="profilePreview">
+            <div class="pp-seal" id="ppSeal" aria-hidden="true">胜</div>
+            <p class="pp-kicker">THE VICTORY HALL · 荣耀档案</p>
+            <h2 class="pp-title" id="ppTitle">常胜阁</h2>
+            <p class="pp-en">HALL OF VICTORIES</p>
+            <p class="pp-owner" id="ppOwner">馆主 · 常胜将军</p>
+            <p class="pp-motto" id="ppMotto">“牌桌会散场，战绩不会。”</p>
+            <p class="pp-note" id="ppNote">本站战绩由馆主本人手工录入 · 如有不服，牌桌上见。</p>
+            <p class="pp-est">EST. <span id="ppEst">2026</span></p>
+          </div>
+          <p class="field-hint">预览会随输入实时变化；点击“保存铭牌到草稿”后才会写入草稿。</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="admin-footer">
+    <div class="container admin-footer-inner">
+      <p>常胜阁 · 馆主工作台 <span class="dot">◆</span> 本页不会公开展示你的草稿与令牌。</p>
+      <p class="latin">CRAFTED IN OBSIDIAN &amp; GOLD</p>
+    </div>
+  </footer>
+
+  <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="confirm-modal">
+      <div class="confirm-icon" id="confirmIcon" aria-hidden="true"><span class="ico" data-icon="info"></span></div>
+      <h2 id="confirmTitle">请确认</h2>
+      <p id="confirmMessage"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" type="button" id="confirmCancel">取消</button>
+        <button class="btn btn-gold" type="button" id="confirmOk">确认</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite" aria-atomic="false"></div>
+  <noscript>
+    <div style="position:fixed;inset:0;z-index:999;background:#070605;color:#f2e8d5;display:grid;place-items:center;padding:24px;text-align:center;font-family:sans-serif;line-height:1.9;">馆主工作台需要启用 JavaScript 才能录入与发布战绩。</div>
+  </noscript>
+  <script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>

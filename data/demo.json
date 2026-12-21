@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "profile": {
+    "siteName": "常胜阁",
+    "ownerName": "馆主",
+    "ownerTitle": "常胜将军",
+    "motto": "牌桌会散场，战绩不会。",
+    "established": "2026",
+    "footerNote": "本站战绩由馆主本人手工录入 · 如有不服，牌桌上见。"
+  },
+  "records": [
+    {
+      "id": "demo-01",
+      "game": "大富翁",
+      "category": "boardgame",
+      "date": "2026-07-18",
+      "result": "loss",
+      "score": "资产 3,120 : 8,450",
+      "opponents": [
+        "老张",
+        "阿伟",
+        "小陈"
+      ],
+      "duration": 110,
+      "title": "开局不算数，先让一圈",
+      "story": "第一圈就踩中高价地，资金链断裂。作为全馆唯一黑历史，特此留档，以儆效尤。",
+      "tags": [
+        "黑历史",
+        "让一圈"
+      ],
+      "featured": false,
+      "createdAt": "2026-07-18T12:00:00.000Z",
+      "updatedAt": "2026-07-18T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-02",
+      "game": "卡坦岛",
+      "category": "boardgame",
+      "date": "2026-07-25",
+      "result": "win",
+      "score": "10 : 7 : 6 : 4",
+      "opponents": [
+        "阿伟",
+        "小陈",
+        "小雨"
+      ],
+      "duration": 95,
+      "title": "一砖一瓦，砌出胜局",
+      "story": "中期拿下最长贸易路，后期连续掷出 8 点，资源滚起雪球，第一个冲到 10 分。",
+      "tags": [
+        "最长贸易路",
+        "资源运营"
+      ],
+      "featured": false,
+      "createdAt": "2026-07-25T12:00:00.000Z",
+      "updatedAt": "2026-07-25T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-03",
+      "game": "麻将",
+      "category": "mahjong",
+      "date": "2026-08-02",
+      "result": "win",
+      "score": "自摸 3 把 · 净胜 86 分",
+      "opponents": [
+        "老张",
+        "老王",
+        "大鹏",
+        "阿杰"
+      ],
+      "duration": 165,
+      "title": "南风圈连庄，三家沉默",
+      "story": "南风圈手感发烫，连庄四把，最后一把门清自摸，三家同时推牌。",
+      "tags": [
+        "门清自摸",
+        "连庄"
+      ],
+      "featured": true,
+      "createdAt": "2026-08-02T12:00:00.000Z",
+      "updatedAt": "2026-08-02T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-04",
+      "game": "斗地主",
+      "category": "poker",
+      "date": "2026-08-09",
+      "result": "win",
+      "score": "3 : 0",
+      "opponents": [
+        "老张",
+        "阿伟",
+        "小陈"
+      ],
+      "duration": 58,
+      "title": "春天一把过，炸弹没捂热",
+      "story": "三局全胜，其中两局春天；对面的炸弹还没出手，牌局已经结束。",
+      "tags": [
+        "春天",
+        "零封"
+      ],
+      "featured": false,
+      "createdAt": "2026-08-09T12:00:00.000Z",
+      "updatedAt": "2026-08-09T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-05",
+      "game": "璀璨宝石",
+      "category": "boardgame",
+      "date": "2026-08-16",
+      "result": "win",
+      "score": "15 : 11 : 9",
+      "opponents": [
+        "阿伟",
+        "小雨"
+      ],
+      "duration": 45,
+      "title": "贵族预订，步步领先",
+      "story": "提前两轮锁定 3 分贵族，最后一张发展卡完成终结。",
+      "tags": [
+        "贵族流"
+      ],
+      "featured": false,
+      "createdAt": "2026-08-16T12:00:00.000Z",
+      "updatedAt": "2026-08-16T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-06",
+      "game": "德州扑克",
+      "category": "poker",
+      "date": "2026-08-23",
+      "result": "loss",
+      "score": "筹码 0 : 1,200",
+      "opponents": [
+        "老王",
+        "大鹏",
+        "阿杰",
+        "阿伟"
+      ],
+      "duration": 130,
+      "title": "河牌一张，学费交齐",
+      "story": "翻牌后顶对领先，河牌被反超。唯一一次筹码清空，记在这里提醒自己：永远敬畏河牌。",
+      "tags": [
+        "河牌杀",
+        "交学费"
+      ],
+      "featured": false,
+      "createdAt": "2026-08-23T12:00:00.000Z",
+      "updatedAt": "2026-08-23T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-07",
+      "game": "掼蛋",
+      "category": "poker",
+      "date": "2026-08-30",
+      "result": "win",
+      "score": "过 A · 3 : 1",
+      "opponents": [
+        "老张",
+        "小雨",
+        "阿伟",
+        "小陈"
+      ],
+      "duration": 78,
+      "title": "一路升到 A，配合零失误",
+      "story": "和队友默契让牌，第三局用同花顺收尾，直接过 A。",
+      "tags": [
+        "同花顺",
+        "过A"
+      ],
+      "featured": false,
+      "createdAt": "2026-08-30T12:00:00.000Z",
+      "updatedAt": "2026-08-30T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-08",
+      "game": "阿瓦隆",
+      "category": "boardgame",
+      "date": "2026-09-06",
+      "result": "win",
+      "score": "3 : 2",
+      "opponents": [
+        "阿伟",
+        "小陈",
+        "小雨",
+        "大鹏",
+        "阿杰"
+      ],
+      "duration": 52,
+      "title": "全场最像坏人的好人",
+      "story": "梅林连续三轮精准带队，最后一轮凭发言逻辑锁定忠臣，蓝方险胜。",
+      "tags": [
+        "梅林",
+        "演技派"
+      ],
+      "featured": false,
+      "createdAt": "2026-09-06T12:00:00.000Z",
+      "updatedAt": "2026-09-06T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-09",
+      "game": "麻将",
+      "category": "mahjong",
+      "date": "2026-09-13",
+      "result": "win",
+      "score": "自摸 2 把 · 净胜 54 分",
+      "opponents": [
+        "老张",
+        "老王",
+        "阿杰",
+        "大鹏"
+      ],
+      "duration": 140,
+      "title": "不声不响，一把清一色",
+      "story": "前两圈装死，第三圈摸到关键张，清一色自摸，一把回本。",
+      "tags": [
+        "清一色",
+        "闷声发财"
+      ],
+      "featured": false,
+      "createdAt": "2026-09-13T12:00:00.000Z",
+      "updatedAt": "2026-09-13T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-10",
+      "game": "卡坦岛",
+      "category": "boardgame",
+      "date": "2026-09-20",
+      "result": "win",
+      "score": "10 : 8 : 7",
+      "opponents": [
+        "阿伟",
+        "小雨",
+        "老张"
+      ],
+      "duration": 88,
+      "title": "强盗都拦不住的发育",
+      "story": "被强盗压了两轮，靠港口交易硬生生转起来，最后一回合连拿两分。",
+      "tags": [
+        "港口贸易",
+        "逆风"
+      ],
+      "featured": false,
+      "createdAt": "2026-09-20T12:00:00.000Z",
+      "updatedAt": "2026-09-20T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-11",
+      "game": "掼蛋",
+      "category": "poker",
+      "date": "2026-09-27",
+      "result": "draw",
+      "score": "平局 · A : A",
+      "opponents": [
+        "老张",
+        "小雨",
+        "老王",
+        "大鹏"
+      ],
+      "duration": 115,
+      "title": "打到天黑，握手言和",
+      "story": "双方都卡在 A，鏖战四局仍未过线，约定下周牌桌再战。",
+      "tags": [
+        "鏖战",
+        "下次一定"
+      ],
+      "featured": false,
+      "createdAt": "2026-09-27T12:00:00.000Z",
+      "updatedAt": "2026-09-27T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-12",
+      "game": "德州扑克",
+      "category": "poker",
+      "date": "2026-10-04",
+      "result": "win",
+      "score": "筹码 2,450 : 0",
+      "opponents": [
+        "老王",
+        "大鹏",
+        "阿杰",
+        "小陈"
+      ],
+      "duration": 150,
+      "title": "慢打埋伏，河牌收网",
+      "story": "翻牌中暗三，一路慢打设伏，河牌等来对手的重注，稳稳收下底池。",
+      "tags": [
+        "暗三条",
+        "慢打"
+      ],
+      "featured": false,
+      "createdAt": "2026-10-04T12:00:00.000Z",
+      "updatedAt": "2026-10-04T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-13",
+      "game": "璀璨宝石",
+      "category": "boardgame",
+      "date": "2026-10-11",
+      "result": "win",
+      "score": "15 : 13 : 12",
+      "opponents": [
+        "阿伟",
+        "小雨"
+      ],
+      "duration": 50,
+      "title": "差一张卡，刚好我先拿",
+      "story": "全场最胶着的一局，最后一轮抢先买下 5 分卡，以 2 分优势绝杀。",
+      "tags": [
+        "绝杀",
+        "发展卡"
+      ],
+      "featured": false,
+      "createdAt": "2026-10-11T12:00:00.000Z",
+      "updatedAt": "2026-10-11T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-14",
+      "game": "斗地主",
+      "category": "poker",
+      "date": "2026-10-18",
+      "result": "win",
+      "score": "3 : 1",
+      "opponents": [
+        "老张",
+        "阿杰",
+        "小陈"
+      ],
+      "duration": 66,
+      "title": "连炸带春天，地主也要讲礼貌",
+      "story": "第四局王炸拆开花，残局一张单牌偷渡成功。",
+      "tags": [
+        "王炸",
+        "残局"
+      ],
+      "featured": false,
+      "createdAt": "2026-10-18T12:00:00.000Z",
+      "updatedAt": "2026-10-18T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-15",
+      "game": "麻将",
+      "category": "mahjong",
+      "date": "2026-10-25",
+      "result": "win",
+      "score": "自摸 4 把 · 净胜 120 分",
+      "opponents": [
+        "老张",
+        "老王",
+        "大鹏",
+        "小雨"
+      ],
+      "duration": 175,
+      "title": "杠上开花，直接把场子打热",
+      "story": "两次明杠一次暗杠，其中一杠直接开花。最终净胜 120 分，刷新个人单场纪录。",
+      "tags": [
+        "杠上开花",
+        "单场纪录"
+      ],
+      "featured": true,
+      "createdAt": "2026-10-25T12:00:00.000Z",
+      "updatedAt": "2026-10-25T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-16",
+      "game": "卡坦岛",
+      "category": "boardgame",
+      "date": "2026-11-01",
+      "result": "win",
+      "score": "10 : 6 : 5 : 3",
+      "opponents": [
+        "阿伟",
+        "小陈",
+        "小雨",
+        "老张"
+      ],
+      "duration": 102,
+      "title": "城市连发，四城终结",
+      "story": "靠麦矿组合疯狂升级城市，第四个城市落成时，对手还在为修路发愁。",
+      "tags": [
+        "四城",
+        "麦矿流"
+      ],
+      "featured": false,
+      "createdAt": "2026-11-01T12:00:00.000Z",
+      "updatedAt": "2026-11-01T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-17",
+      "game": "飞镖",
+      "category": "other",
+      "date": "2026-11-08",
+      "result": "win",
+      "score": "501 · 3 : 1",
+      "opponents": [
+        "阿杰",
+        "大鹏"
+      ],
+      "duration": 35,
+      "title": "最后一镖，正中红心",
+      "story": "决胜局剩 40 分，两镖收尾，围观群众比我还激动。",
+      "tags": [
+        "红心",
+        "一镖封喉"
+      ],
+      "featured": false,
+      "createdAt": "2026-11-08T12:00:00.000Z",
+      "updatedAt": "2026-11-08T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-18",
+      "game": "掼蛋",
+      "category": "poker",
+      "date": "2026-11-15",
+      "result": "win",
+      "score": "过 A · 3 : 0",
+      "opponents": [
+        "老张",
+        "小雨",
+        "阿伟",
+        "小陈"
+      ],
+      "duration": 70,
+      "title": "零封过 A，配合天衣无缝",
+      "story": "三局直落，队友负责冲，我负责兜底，对面全程没摸到 A 的边。",
+      "tags": [
+        "零封",
+        "过A"
+      ],
+      "featured": false,
+      "createdAt": "2026-11-15T12:00:00.000Z",
+      "updatedAt": "2026-11-15T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-19",
+      "game": "德州扑克",
+      "category": "poker",
+      "date": "2026-11-22",
+      "result": "win",
+      "score": "筹码 3,100 : 0",
+      "opponents": [
+        "老王",
+        "大鹏",
+        "阿杰",
+        "小陈"
+      ],
+      "duration": 160,
+      "title": "同花听牌，精准出击",
+      "story": "转牌成同花，对手主动送筹码；最后一手用坚果同花收完全场。",
+      "tags": [
+        "同花",
+        "坚果"
+      ],
+      "featured": false,
+      "createdAt": "2026-11-22T12:00:00.000Z",
+      "updatedAt": "2026-11-22T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-20",
+      "game": "麻将",
+      "category": "mahjong",
+      "date": "2026-11-29",
+      "result": "win",
+      "score": "自摸 2 把 · 净胜 47 分",
+      "opponents": [
+        "老王",
+        "阿杰",
+        "大鹏",
+        "小雨"
+      ],
+      "duration": 150,
+      "title": "稳扎稳打，细水长流",
+      "story": "没有大牌，靠小胡和防守一点点磨，三家点炮次数为零。",
+      "tags": [
+        "防守",
+        "细水长流"
+      ],
+      "featured": false,
+      "createdAt": "2026-11-29T12:00:00.000Z",
+      "updatedAt": "2026-11-29T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-21",
+      "game": "大富翁",
+      "category": "boardgame",
+      "date": "2026-12-06",
+      "result": "win",
+      "score": "资产 12,800 : 6,300 : 2,100",
+      "opponents": [
+        "老张",
+        "阿伟",
+        "小陈"
+      ],
+      "duration": 125,
+      "title": "从哪里跌倒，就从哪里买街",
+      "story": "上次在这里破产，这次连下三条街，用旅馆完成对手清零。",
+      "tags": [
+        "复仇之战",
+        "旅馆流"
+      ],
+      "featured": false,
+      "createdAt": "2026-12-06T12:00:00.000Z",
+      "updatedAt": "2026-12-06T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-22",
+      "game": "掼蛋",
+      "category": "poker",
+      "date": "2026-12-13",
+      "result": "win",
+      "score": "过 A · 3 : 2",
+      "opponents": [
+        "老张",
+        "小雨",
+        "阿伟",
+        "大鹏"
+      ],
+      "duration": 82,
+      "title": "决胜局剩一张，硬是跑掉",
+      "story": "最后一局手里只剩一张单牌，队友顶住上家，我顺手跑掉，过 A 成功。",
+      "tags": [
+        "惊天偷跑",
+        "过A"
+      ],
+      "featured": false,
+      "createdAt": "2026-12-13T12:00:00.000Z",
+      "updatedAt": "2026-12-13T12:00:00.000Z",
+      "demo": true
+    },
+    {
+      "id": "demo-23",
+      "game": "德州扑克",
+      "category": "poker",
+      "date": "2026-12-20",
+      "result": "win",
+      "score": "筹码 4,200 : 0",
+      "opponents": [
+        "老王",
+        "大鹏",
+        "阿杰",
+        "小陈"
+      ],
+      "duration": 170,
+      "title": "年终总冠军，筹码全收",
+      "story": "年终收官战，连续三手价值下注打满，最终清空全场筹码，为今年画上金色句号。",
+      "tags": [
+        "年终收官",
+        "清台"
+      ],
+      "featured": true,
+      "createdAt": "2026-12-20T12:00:00.000Z",
+      "updatedAt": "2026-12-20T12:00:00.000Z",
+      "demo": true
+    }
+  ],
+  "updatedAt": "2026-12-20T14:30:00.000Z"
+}

@@ -1,0 +1,14 @@
+{
+  "name": "victory-hall",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "常胜阁 · 暗金荣耀馆风格的多游戏战绩炫耀网站（纯静态，无运行时依赖）",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "serve": "node scripts/serve.mjs",
+    "validate": "node scripts/validate-data.mjs",
+    "test": "node scripts/validate-data.mjs",
+    "deploy": "node scripts/deploy.mjs"
+  }
+}

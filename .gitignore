@@ -1,0 +1,7 @@
+# 本地预览、测试工具与临时产物（不进入仓库，也不会被发布）
+.tmp/
+output/
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

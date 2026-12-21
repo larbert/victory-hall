@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7f5b28"/>
+      <stop offset=".3" stop-color="#f4d993"/>
+      <stop offset=".55" stop-color="#b3863f"/>
+      <stop offset=".8" stop-color="#e5bb6b"/>
+      <stop offset="1" stop-color="#7a5727"/>
+    </linearGradient>
+    <radialGradient id="bg" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#2a1f11"/>
+      <stop offset="1" stop-color="#090705"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="11" fill="#070605"/>
+  <rect x="2.5" y="2.5" width="59" height="59" rx="9" fill="url(#bg)" stroke="url(#g)" stroke-width="2"/>
+  <rect x="8.5" y="8.5" width="47" height="47" rx="5" fill="none" stroke="#d9ac5f" stroke-opacity=".35" stroke-width="1"/>
+  <text x="32" y="45.5" text-anchor="middle" font-family="STKaiti, KaiTi, 'Kaiti SC', 'Songti SC', SimSun, serif" font-weight="700" font-size="38" fill="#f7e2ad">胜</text>
+</svg>

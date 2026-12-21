@@ -1,0 +1,204 @@
+#!/usr/bin/env node
+/* 零依赖数据与核心逻辑自检：npm run validate */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  DEFAULT_PROFILE, computeStats, emptyData, formatPercent, formatDuration,
+  hashData, hasDemoRecords, normalizeData, normalizeRecord, parseISODate, validateRecordInput, validateProfileInput,
+  CATEGORY_ORDER, CATEGORIES, parseList, formatDots,
+} from '../assets/js/core.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const readJSON = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+const checks = [];
+const check = (name, fn) => { fn(); checks.push(name); };
+
+/* ---------- 演示数据 ---------- */
+const demo = normalizeData(readJSON('data/demo.json'));
+const demoStats = computeStats(demo);
+check('样例数据的全部战绩均带演示标记', () => {
+  assert.equal(demo.records.length, 23);
+  assert.equal(demo.records.every((r) => r.demo === true), true);
+  assert.equal(hasDemoRecords(demo), true);
+});
+check('演示统计与海报/页面文案一致', () => {
+  assert.deepEqual(
+    { total: demoStats.total, wins: demoStats.wins, draws: demoStats.draws, losses: demoStats.losses },
+    { total: 23, wins: 20, draws: 1, losses: 2 },
+  );
+  assert.equal(demoStats.winRateText, '87%');
+  assert.equal(demoStats.currentStreak, 12);
+  assert.equal(demoStats.bestStreak, 12);
+  assert.equal(demoStats.gamesCount, 9);
+  assert.equal(demoStats.opponentsCount, 7);
+  assert.equal(demoStats.totalDuration, 2411);
+  assert.equal(formatDuration(demoStats.totalDuration), '40 小时 11 分');
+  assert.deepEqual(demoStats.featured.map((r) => r.id), ['demo-23', 'demo-15', 'demo-03']);
+});
+check('每场演示战绩字段完整、日期合法、ID 唯一', () => {
+  assert.equal(new Set(demo.records.map((r) => r.id)).size, demo.records.length);
+  assert.equal(new Set(demo.records.map((r) => r.date)).size, demo.records.length);
+  for (const r of demo.records) {
+    assert.ok(parseISODate(r.date), `日期无效：${r.date}`);
+    assert.ok(Object.hasOwn(CATEGORIES, r.category), `类别无效：${r.category}`);
+    assert.ok(['win', 'draw', 'loss'].includes(r.result));
+    assert.ok(r.score && r.title && r.story && r.opponents.length && r.tags.length && r.duration > 0);
+    assert.equal(new Set(r.opponents.map((x) => x.toLowerCase())).size, r.opponents.length, '同一场对手应去重');
+  }
+});
+check('演示数据分布覆盖桌游、麻将、扑克与其他', () => {
+  assert.equal(demoStats.categories.map((c) => c.key).sort().join(','), [...CATEGORY_ORDER].filter((k) => ['boardgame', 'mahjong', 'poker', 'other'].includes(k)).sort().join(','));
+  assert.deepEqual(demoStats.games.slice(0, 4).map((g) => `${g.game}:${g.wins}`), ['麻将:4', '卡坦岛:3', '德州扑克:3', '掼蛋:3']);
+  assert.equal(demoStats.games.find((g) => g.game === '大富翁').quote, '从哪里跌倒，就从哪里买街');
+});
+
+/* ---------- 正式数据必须为空 ---------- */
+const published = normalizeData(readJSON('data/records.json'));
+check('线上初始档案为空且不含虚构战绩', () => {
+  assert.equal(published.records.length, 0);
+  assert.equal(hasDemoRecords(published), false);
+  assert.deepEqual(published.profile, { ...DEFAULT_PROFILE });
+});
+
+/* ---------- 统计规则 ---------- */
+let seq = 0;
+const mk = (date, result, game = '测试游戏', opponents = [], extra = {}) => ({
+  id: `t-${++seq}`, game, category: 'boardgame', date, result, score: '1 : 0', opponents, tags: [], title: '', story: '', duration: null,
+  featured: false, createdAt: `${date}T12:00:00.000Z`, updatedAt: `${date}T12:00:00.000Z`, ...extra,
+});
+check('连胜、胜率、平局与失利统计', () => {
+  const records = [
+    mk('2026-01-01', 'loss', 'A', ['甲']),
+    mk('2026-01-02', 'win', 'A', ['甲', '乙']),
+    mk('2026-01-03', 'win', 'B', ['乙']),
+    mk('2026-01-04', 'loss', 'A', ['甲']),
+    mk('2026-01-05', 'win', 'A', ['乙']),
+    mk('2026-01-06', 'win', 'A', ['乙']),
+    mk('2026-01-07', 'win', 'B', ['丙']),
+    mk('2026-01-08', 'draw', 'B', ['丙']),
+    mk('2026-01-09', 'win', 'A', ['乙']),
+    mk('2026-01-10', 'win', 'A', ['乙']),
+    mk('2026-01-11', 'win', 'A', ['乙']),
+    mk('2026-01-12', 'win', 'A', ['乙']),
+  ];
+  const s = computeStats(normalizeData({ records, profile: DEFAULT_PROFILE }));
+  assert.equal(s.total, 12);
+  assert.equal(s.wins, 9);
+  assert.equal(s.draws, 1);
+  assert.equal(s.losses, 2);
+  assert.equal(s.winRateText, '75%');
+  assert.equal(s.currentStreak, 4);
+  assert.equal(s.bestStreak, 4);
+  assert.equal(s.opponentsCount, 3);
+  assert.deepEqual(s.opponents.map((o) => `${o.name}:${o.count}`).slice(0, 1), ['乙:8']);
+  assert.deepEqual(s.opponents.slice(1).map((o) => o.count), [1, 1]);
+  // 单项游戏的连胜只统计该游戏自己的出场记录，不被其他游戏穿插打断
+  assert.equal(s.games.find((g) => g.game === 'A').bestStreak, 6);
+  assert.equal(s.games.find((g) => g.game === 'B').bestStreak, 2);
+});
+check('空数据的胜率与连胜不会除零或报错', () => {
+  const s = computeStats(emptyData());
+  assert.equal(s.total, 0);
+  assert.equal(s.winRateText, '—');
+  assert.equal(s.currentStreak, 0);
+  assert.equal(s.bestStreak, 0);
+  assert.deepEqual(s.games, []);
+  assert.equal(formatPercent(1, 3), '33.3%');
+  assert.equal(formatPercent(2, 3), '66.7%');
+  assert.equal(formatPercent(100, 100), '100%');
+});
+check('日期解析拒绝非法日期', () => {
+  assert.equal(parseISODate('2026-02-29'), null);
+  assert.ok(parseISODate('2028-02-29'));
+  assert.equal(parseISODate('2026-13-01'), null);
+  assert.equal(parseISODate('2026/12/01'), null);
+  assert.equal(formatDots('2026-12-20'), '2026.12.20');
+});
+
+/* ---------- 校验规则 ---------- */
+const baseInput = { game: '掼蛋', category: 'poker', date: '2026-12-20', result: 'win', score: '过 A · 3 : 1', opponents: '老张、阿伟, 小陈，老张', duration: '80', tags: '零封、过A', title: '头游', story: '', featured: true };
+check('合法表单输入通过校验并清洗列表', () => {
+  const { valid, value } = validateRecordInput(baseInput);
+  assert.equal(valid, true);
+  assert.deepEqual(value.opponents, ['老张', '阿伟', '小陈']);
+  assert.deepEqual(value.tags, ['零封', '过A']);
+  assert.equal(value.duration, 80);
+  assert.equal(value.featured, true);
+});
+check('非法输入被逐项拦截', () => {
+  const bad = validateRecordInput({ ...baseInput, game: ' ', category: 'nope', date: '2026-02-30', result: 'meh', duration: '0', opponents: Array.from({ length: 20 }, (_, i) => `对手${i}`).join('、') });
+  assert.equal(bad.valid, false);
+  for (const key of ['game', 'category', 'date', 'result', 'duration', 'opponents']) assert.ok(bad.errors[key], `应报 ${key} 错误`);
+  assert.equal(validateRecordInput({ ...baseInput, duration: '12.5' }).valid, false);
+  assert.equal(validateRecordInput({ ...baseInput, duration: '1441' }).valid, false);
+  assert.equal(validateRecordInput({ ...baseInput, title: '长'.repeat(61) }).valid, false);
+  assert.equal(validateRecordInput({ ...baseInput, result: 'draw', duration: '', featured: false }).valid, true);
+});
+check('铭牌字段校验与长度上限', () => {
+  assert.equal(validateProfileInput({ ...DEFAULT_PROFILE }).valid, true);
+  assert.equal(validateProfileInput({ ...DEFAULT_PROFILE, siteName: '' }).valid, false);
+  assert.equal(validateProfileInput({ ...DEFAULT_PROFILE, motto: '字'.repeat(41) }).valid, false);
+  assert.equal(validateProfileInput({ ...DEFAULT_PROFILE, established: '<script>' }).valid, false);
+});
+check('重复 ID 自动修复、演示标记仅在显式标记时保留', () => {
+  const raw = { records: [{ ...mk('2026-01-01', 'win'), id: 'same' }, { ...mk('2026-01-02', 'win'), id: 'same' }] };
+  const n = normalizeData(raw);
+  assert.notEqual(n.records[0].id, n.records[1].id);
+  assert.equal(n.records.every((r) => r.demo === undefined), true);
+  const marked = normalizeRecord({ ...mk('2026-01-01', 'win'), demo: true });
+  assert.equal(marked.demo, true);
+  assert.equal(normalizeRecord({ ...mk('2026-01-01', 'win'), demo: 'yes' }).demo, undefined);
+});
+check('脏数据被 normalizeData 明确拒绝', () => {
+  assert.throws(() => normalizeData(null));
+  assert.throws(() => normalizeData({ records: 'oops' }));
+  assert.throws(() => normalizeData({ records: [{ game: '', date: '2026-01-01', result: 'win' }] }));
+  assert.throws(() => normalizeData({ records: [{ game: 'x', date: 'bad', result: 'win' }] }));
+  assert.throws(() => normalizeData({ records: [{ game: 'x', date: '2026-01-01', result: 'win', duration: 99999 }] }));
+});
+check('草稿指纹忽略 updatedAt，但能识别内容变化', () => {
+  const a = emptyData();
+  const b = { ...a, updatedAt: '2026-12-22T00:00:00.000Z' };
+  assert.equal(hashData(a), hashData(b));
+  const c = { ...a, records: [mk('2026-01-01', 'win')] };
+  assert.notEqual(hashData(a), hashData(c));
+  const d = { ...c, records: c.records.map((r) => ({ ...r })) };
+  assert.equal(hashData(c), hashData(d));
+  assert.deepEqual(parseList('A, a，B；C、 '), ['A', 'B', 'C']);
+});
+
+/* ---------- 静态站点完整性 ---------- */
+check('入口页面与分享元信息引用的静态资源存在', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const refs = [...html.matchAll(/(?:href|src)="((?:assets|data|site\.webmanifest)[^"#?]*)/g)].map((m) => m[1]);
+  assert.ok(refs.length >= 8, `入口页面静态资源引用数量异常：${refs.length}`);
+  for (const ref of new Set(refs)) assert.ok(fs.existsSync(path.join(root, ref)), `缺少资源：${ref}`);
+  for (const rel of ['assets/css/fonts.css', 'assets/css/base.css', 'assets/css/hall.css', 'assets/css/admin.css', 'assets/js/core.js', 'assets/js/icons.js', 'assets/js/hall.js', 'assets/js/admin.js', 'assets/js/poster.js', 'assets/vendor/qrcode.mjs', 'assets/img/og-cover.png', 'assets/img/icon-192.png', 'assets/img/icon-512.png', 'assets/img/apple-touch-icon.png', 'assets/img/favicon.svg', 'data/demo.json', 'data/records.json', 'admin.html', '404.html', 'site.webmanifest', '.nojekyll']) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `缺少文件：${rel}`);
+  }
+  assert.match(html, /property="og:image" content="https:\/\/larbert\.github\.io\/victory-hall\/assets\/img\/og-cover\.png"/);
+  assert.match(html, /rel="canonical" href="https:\/\/larbert\.github\.io\/victory-hall\/"/);
+});
+check('源码、数据与静态资源中不含形似真实令牌的密钥', () => {
+  const skip = new Set(['.git', '.tmp', 'output', 'node_modules']);
+  const patterns = [/github_pat_[A-Za-z0-9_]{20,}/, /\bgh[pousr]_[A-Za-z0-9]{30,}/, /-----BEGIN (?:RSA |OPENSSH )?PRIVATE KEY-----/];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (skip.has(entry.name)) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(?:js|mjs|html|css|json|md|txt|svg|webmanifest)$/.test(entry.name)) {
+        const text = fs.readFileSync(full, 'utf8');
+        for (const re of patterns) assert.equal(re.test(text), false, `疑似密钥出现在 ${path.relative(root, full)}`);
+      }
+    }
+  };
+  walk(root);
+});
+
+console.log(`✔ 数据与核心逻辑自检通过：${checks.length} 项`);
+for (const c of checks) console.log(`  · ${c}`);
+console.log('\n演示数据：23 场（20 胜 / 1 平 / 2 负）· 胜率 87% · 当前与最长连胜 12 · 9 款游戏 · 7 位对手');
+console.log('线上初始档案：0 场，等待馆主录入真实战绩。');
