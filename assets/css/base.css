@@ -21,7 +21,8 @@
   --text: #f2e8d5;
   --text-soft: #d5c7ae;
   --muted: #9e917d;
-  --faint: #746a5a;
+  /* 小字号辅助文字也需满足 WCAG AA 4.5:1 对比度 */
+  --faint: #8d806c;
   --win: #e8c06e;
   --draw: #b9ad98;
   --loss: #c57c74;
