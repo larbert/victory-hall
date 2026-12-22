@@ -3,7 +3,7 @@ import {
   STORAGE_KEYS, CATEGORIES, CATEGORY_ORDER, RESULTS,
   escapeHtml, categoryMeta, resultLabel, formatDots, formatDayParts,
   formatMonthDay, formatDuration, formatCount, formatDateTime, formatPercent,
-  normalizeData, emptyData, computeStats, hasDemoRecords, todayISO, parseISODate,
+  normalizeData, emptyData, computeStats, hasDemoRecords, todayISO, parseISODate, opponentStanding,
 } from './core.js';
 import { icon, categoryIcon } from './icons.js';
 import { renderPoster } from './poster.js';
@@ -293,7 +293,7 @@ function renderProfile(profile, stats) {
   const hasRecords = stats.total > 0;
   const summary = $('#heroSummary');
   if (hasRecords) {
-    summary.innerHTML = `已收录 <b>${stats.total}</b> 场征战 · 横跨 <b>${stats.categoriesCount}</b> 个类别 · 击败 <b>${stats.opponentsCount}</b> 位对手`;
+    summary.innerHTML = `已收录 <b>${stats.total}</b> 场征战 · 横跨 <b>${stats.categoriesCount}</b> 个类别 · 击败 <b>${stats.defeatedCount}</b> 位对手`;
   } else {
     summary.textContent = '新馆启幕 · 等待第一场胜利入馆';
   }
@@ -366,8 +366,10 @@ function renderStats(stats) {
       color: '#e2b35a', border: 'rgba(226,179,90,.28)', glow: 'rgba(226,179,90,.14)',
     },
     {
-      index: '04', icon: 'users', value: formatCount(stats.opponentsCount), unit: '位', label: '手下败将',
-      note: stats.totalDuration > 0 ? `累计征战 <b>${formatDuration(stats.totalDuration)}</b>` : '对手名录等待补充',
+      index: '04', icon: 'users', value: formatCount(stats.defeatedCount), unit: '位', label: '击败对手',
+      note: stats.opponentsCount > 0
+        ? `共交手 <b>${stats.opponentsCount}</b> 位 · 保持不败 <b>${stats.unbeatenCount}</b> 位`
+        : '对手名录等待补充',
       color: '#d7b892', border: 'rgba(215,184,146,.28)', glow: 'rgba(215,184,146,.12)',
     },
   ];
@@ -606,7 +608,7 @@ function renderTimeline(animate = false) {
   if (animate) prepareReveal(list);
 }
 
-/* ---------- 手下败将 ---------- */
+/* ---------- 对手战绩（逐对手胜 / 平 / 负） ---------- */
 
 function renderRivals(stats) {
   const section = $('#rivals');
@@ -615,15 +617,36 @@ function renderRivals(stats) {
     return;
   }
   section.hidden = false;
-  $('#rivalsBigNum').textContent = String(stats.opponents.length);
-  const max = stats.opponents[0].count || 1;
+  $('#rivalsBigNum').textContent = String(stats.opponentsCount);
+  $('#rivalsUnbeaten').textContent = String(stats.unbeatenCount);
+  $('#rivalsAhead').textContent = String(stats.aheadCount);
   $('#rivalsList').innerHTML = stats.opponents.map((o, i) => {
-    const pct = Math.max(10, Math.round((o.count / max) * 100));
+    const standing = opponentStanding(o);
+    const pct = Math.max(0, Math.min(100, o.winRate * 100));
+    const formHtml = o.form.map((res) => `<span class="form-chip result-${res}" title="${RESULTS[res]?.name || ''}">${RESULTS[res]?.label || '—'}</span>`).join('');
+    const name = escapeHtml(o.name);
     return `
-      <li class="rival-row reveal" style="--meter:${pct}%; --delay:${Math.min(i, 6) * 55}ms">
-        <span class="rival-rank" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-        <span class="rival-name">${i === 0 ? icon('crown') : ''}${escapeHtml(o.name)}</span>
-        <span class="rival-count"><b>${o.count}</b> 次败北</span>
+      <li class="rival-row reveal" style="--delay:${Math.min(i, 6) * 55}ms">
+        <div class="rival-head">
+          <span class="rival-rank" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+          <div class="rival-id">
+            <h3 class="rival-name">${i === 0 && o.wins > 0 ? icon('crown') : ''}<span>${name}</span></h3>
+            <span class="rival-title is-${standing.key}">${standing.label}</span>
+          </div>
+          <div class="rival-rate"><span>胜率</span><b>${o.rateText}</b></div>
+        </div>
+        <div class="rival-tally" role="group" aria-label="对阵${name}的战绩：${o.wins} 胜 ${o.draws} 平 ${o.losses} 负">
+          <div class="tally-item tally-win"><b>${o.wins}</b><span>胜</span></div>
+          <span class="tally-sep" aria-hidden="true">·</span>
+          <div class="tally-item tally-draw"><b>${o.draws}</b><span>平</span></div>
+          <span class="tally-sep" aria-hidden="true">·</span>
+          <div class="tally-item tally-loss"><b>${o.losses}</b><span>负</span></div>
+          <div class="rival-bar" aria-hidden="true"><span style="--pct:${pct.toFixed(1)}%"></span></div>
+        </div>
+        <div class="rival-foot">
+          <div class="rival-form" aria-label="近期 ${o.form.length} 场交手，从新到旧"><span class="rival-form-label">近期</span>${formHtml}</div>
+          <span class="rival-last">最近交手 · ${escapeHtml(o.lastGame)} · ${formatDots(o.lastPlayed)}</span>
+        </div>
       </li>
     `;
   }).join('');
@@ -916,7 +939,12 @@ window.__victoryHall = {
       wins: state.stats.wins, total: state.stats.total, draws: state.stats.draws, losses: state.stats.losses,
       currentStreak: state.stats.currentStreak, bestStreak: state.stats.bestStreak,
       gamesCount: state.stats.gamesCount, opponentsCount: state.stats.opponentsCount,
+      defeatedCount: state.stats.defeatedCount, unbeatenCount: state.stats.unbeatenCount, aheadCount: state.stats.aheadCount,
       winRateText: state.stats.winRateText, totalDuration: state.stats.totalDuration,
+      opponents: state.stats.opponents.map((o) => ({
+        name: o.name, wins: o.wins, draws: o.draws, losses: o.losses, total: o.total, rateText: o.rateText,
+        currentStreak: o.currentStreak, bestStreak: o.bestStreak, form: o.form, lastGame: o.lastGame, lastPlayed: o.lastPlayed,
+      })),
     } : null,
   }),
   openPoster: () => state.openPoster?.(),

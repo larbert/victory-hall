@@ -221,23 +221,27 @@
       </div>
     </section>
 
-    <!-- ================= 手下败将 ================= -->
+    <!-- ================= 对手战绩 ================= -->
     <section class="section rivals-section" id="rivals" aria-labelledby="rivalsTitle" hidden>
       <div class="container">
         <div class="section-head reveal">
-          <p class="eyebrow">THE HALL OF VANQUISHED</p>
-          <h2 class="section-title" id="rivalsTitle">手下败将</h2>
-          <p class="section-desc">以下名单由馆主本人友情记录。排名按败北次数，不分先后——反正都输了。</p>
+          <p class="eyebrow">HEAD-TO-HEAD RECORDS</p>
+          <h2 class="section-title" id="rivalsTitle">对手战绩</h2>
+          <p class="section-desc">和每位对手的完整交手账本：胜、平、负逐项记清，按胜场排序。谁占上风，一目了然。</p>
           <div class="section-rule" aria-hidden="true"><span></span><i>◆</i><span></span></div>
         </div>
         <div class="rivals-layout">
           <div class="rivals-summary reveal">
             <span class="rivals-crown" aria-hidden="true"><span class="ico" data-icon="crown"></span></span>
             <div class="rivals-big"><span id="rivalsBigNum">0</span><span class="unit">位</span></div>
-            <p class="rivals-big-label">荣誉见证人</p>
-            <p class="rivals-quote">他们的每一次叹息，<br>都是馆主胜利的注脚。</p>
+            <p class="rivals-big-label">曾与馆主交手</p>
+            <p class="rivals-quote">胜、平、负都记在账上，<br>这才叫有来有往。</p>
+            <div class="rivals-mini" aria-label="对手战绩摘要">
+              <span>保持不败 <b id="rivalsUnbeaten">0</b> 位</span>
+              <span>胜场领先 <b id="rivalsAhead">0</b> 位</span>
+            </div>
           </div>
-          <ol class="rivals-list" id="rivalsList" aria-label="败者名录"></ol>
+          <ol class="rivals-list" id="rivalsList" aria-label="每位对手的交手战绩"></ol>
         </div>
       </div>
     </section>

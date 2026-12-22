@@ -27,7 +27,7 @@ const C = {
   ink: '#0a0806',
 };
 
-const SAMPLE_TEXT = '常胜阁馆主常胜将军牌桌会散场战绩不会官方战绩公报荣耀认证当前连胜巅峰总胜场胜率最长连胜手下败将封神时刻战果对手扫码查看完整战绩点开链接逐场验明正身馆主亲笔童叟无欺胜平负场万次麻将扑克桌游电子游戏其他壹贰叁肆伍陆柒捌玖拾';
+const SAMPLE_TEXT = '常胜阁馆主常胜将军牌桌会散场战绩不会官方战绩公报荣耀认证当前连胜巅峰总胜场胜率最长连胜击败对手封神时刻战果对手扫码查看完整战绩点开链接逐场验明正身馆主亲笔童叟无欺胜平负场万次麻将扑克桌游电子游戏其他壹贰叁肆伍陆柒捌玖拾';
 
 /* ---------- 基础绘制工具 ---------- */
 
@@ -425,7 +425,7 @@ function drawStats(ctx, stats) {
     { value: String(stats.wins), label: '总胜场' },
     { value: stats.winRateText, label: '胜率' },
     { value: String(stats.bestStreak), label: '最长连胜' },
-    { value: String(stats.opponentsCount), label: '手下败将' },
+    { value: String(stats.defeatedCount), label: '击败对手' },
   ];
   const centers = [198, 426, 654, 882];
   const baseY = 846;

@@ -460,15 +460,63 @@ export function computeStats(data) {
 
   const opponentsMap = new Map();
   for (const r of chronological) {
-    if (r.result !== 'win') continue;
+    const seenInRecord = new Set();
     for (const name of r.opponents) {
       const key = name.toLocaleLowerCase('zh-CN');
-      const o = opponentsMap.get(key) ?? { name, count: 0 };
-      o.count += 1;
-      opponentsMap.set(key, o);
+      if (seenInRecord.has(key)) continue;
+      seenInRecord.add(key);
+      let o = opponentsMap.get(key);
+      if (!o) {
+        o = {
+          key, name, wins: 0, draws: 0, losses: 0, total: 0,
+          currentStreak: 0, bestStreak: 0, running: 0,
+          firstPlayed: r.date, lastPlayed: r.date,
+          lastGame: r.game, lastResult: r.result,
+          form: [],
+        };
+        opponentsMap.set(key, o);
+      }
+      o.name = name;
+      o.total += 1;
+      o.lastPlayed = r.date;
+      o.lastGame = r.game;
+      o.lastResult = r.result;
+      if (r.result === 'win') {
+        o.wins += 1;
+        o.running += 1;
+        if (o.running > o.bestStreak) o.bestStreak = o.running;
+      } else {
+        if (r.result === 'draw') o.draws += 1;
+        else o.losses += 1;
+        o.running = 0;
+      }
     }
   }
-  const opponents = [...opponentsMap.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'zh-CN'));
+  for (const o of opponentsMap.values()) {
+    o.winRate = o.total ? o.wins / o.total : 0;
+    o.rateText = formatPercent(o.wins, o.total);
+    o.currentStreak = 0;
+    o.form = [];
+  }
+  // 近期状态（从新到旧，最多 5 场）与当前连胜：只看这位对手自己的交手序列
+  for (const r of sorted) {
+    const seenInRecord = new Set();
+    for (const name of r.opponents) {
+      const key = name.toLocaleLowerCase('zh-CN');
+      if (seenInRecord.has(key)) continue;
+      seenInRecord.add(key);
+      const o = opponentsMap.get(key);
+      if (!o) continue;
+      if (o.form.length < 5) o.form.push(r.result);
+      if (!o._csDone) {
+        if (r.result === 'win') o.currentStreak += 1;
+        else o._csDone = true;
+      }
+    }
+  }
+  const opponents = [...opponentsMap.values()]
+    .map(({ running, _csDone, ...rest }) => rest)
+    .sort((a, b) => b.wins - a.wins || a.losses - b.losses || b.winRate - a.winRate || b.total - a.total || a.name.localeCompare(b.name, 'zh-CN'));
 
   const categories = CATEGORY_ORDER
     .map((key) => ({ key, ...(categoryMap.get(key) ?? { total: 0, wins: 0 }), ...categoryMeta(key) }))
@@ -478,6 +526,9 @@ export function computeStats(data) {
   const featured = sorted.filter((r) => r.featured);
   const winRate = totals.total ? totals.wins / totals.total : 0;
   const winRateText = formatPercent(totals.wins, totals.total);
+  const defeatedCount = opponents.filter((o) => o.wins > 0).length;
+  const unbeatenCount = opponents.filter((o) => o.losses === 0).length;
+  const aheadCount = opponents.filter((o) => o.wins > o.losses).length;
 
   const form = sorted.slice(0, 10).map((r) => r.result);
 
@@ -495,11 +546,27 @@ export function computeStats(data) {
     categories,
     opponents,
     opponentsCount: opponents.length,
+    defeatedCount,
+    unbeatenCount,
+    aheadCount,
     totalDuration,
     featured,
     form,
     updatedAt: data?.updatedAt ?? null,
   };
+}
+
+/** 对某位对手的交手局面标签（供展馆、工作台等 UI 共用） */
+export function opponentStanding({ wins = 0, draws = 0, losses = 0 } = {}) {
+  const total = wins + draws + losses;
+  if (!total) return { key: 'none', label: '尚未交手' };
+  if (wins > 0 && losses === 0 && draws === 0) return { key: 'perfect', label: '全胜压制' };
+  if (wins > 0 && losses === 0) return { key: 'unbeaten', label: '保持不败' };
+  if (wins === 0 && losses === 0) return { key: 'drawn', label: '难分高下' };
+  if (wins === 0) return { key: 'winless', label: '待雪前耻' };
+  if (wins > losses) return { key: 'ahead', label: '占据上风' };
+  if (wins === losses) return { key: 'even', label: '势均力敌' };
+  return { key: 'behind', label: '暂时落后' };
 }
 
 /* ---------- 指纹：比较草稿与已发布版本，忽略 updatedAt ---------- */

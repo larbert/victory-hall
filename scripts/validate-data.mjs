@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_PROFILE, computeStats, emptyData, formatPercent, formatDuration,
   hashData, hasDemoRecords, normalizeData, normalizeRecord, parseISODate, validateRecordInput, validateProfileInput,
-  CATEGORY_ORDER, CATEGORIES, parseList, formatDots,
+  CATEGORY_ORDER, CATEGORIES, parseList, formatDots, opponentStanding,
 } from '../assets/js/core.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,6 +33,9 @@ check('演示统计与海报/页面文案一致', () => {
   assert.equal(demoStats.bestStreak, 12);
   assert.equal(demoStats.gamesCount, 9);
   assert.equal(demoStats.opponentsCount, 7);
+  assert.equal(demoStats.defeatedCount, 7);
+  assert.equal(demoStats.unbeatenCount, 1);
+  assert.equal(demoStats.aheadCount, 7);
   assert.equal(demoStats.totalDuration, 2411);
   assert.equal(formatDuration(demoStats.totalDuration), '40 小时 11 分');
   assert.deepEqual(demoStats.featured.map((r) => r.id), ['demo-23', 'demo-15', 'demo-03']);
@@ -52,6 +55,23 @@ check('演示数据分布覆盖桌游、麻将、扑克与其他', () => {
   assert.equal(demoStats.categories.map((c) => c.key).sort().join(','), [...CATEGORY_ORDER].filter((k) => ['boardgame', 'mahjong', 'poker', 'other'].includes(k)).sort().join(','));
   assert.deepEqual(demoStats.games.slice(0, 4).map((g) => `${g.game}:${g.wins}`), ['麻将:4', '卡坦岛:3', '德州扑克:3', '掼蛋:3']);
   assert.equal(demoStats.games.find((g) => g.game === '大富翁').quote, '从哪里跌倒，就从哪里买街');
+});
+check('演示数据逐对手战绩：胜 / 平 / 负、胜率、近期状态与标签', () => {
+  const rows = demoStats.opponents.map((o) => `${o.name}:${o.wins}胜${o.draws}平${o.losses}负`);
+  assert.deepEqual(rows, ['小雨:11胜1平0负', '小陈:11胜0平1负', '老张:11胜1平1负', '阿伟:11胜0平2负', '大鹏:10胜1平1负', '阿杰:9胜0平1负', '老王:7胜1平1负']);
+  const rain = demoStats.opponents.find((o) => o.name === '小雨');
+  assert.deepEqual(
+    { total: rain.total, rateText: rain.rateText, currentStreak: rain.currentStreak, bestStreak: rain.bestStreak, lastGame: rain.lastGame, lastPlayed: rain.lastPlayed, form: rain.form },
+    { total: 12, rateText: '91.7%', currentStreak: 6, bestStreak: 6, lastGame: '掼蛋', lastPlayed: '2026-12-13', form: ['win', 'win', 'win', 'win', 'win'] },
+  );
+  assert.equal(opponentStanding(rain).label, '保持不败');
+  // 排序：胜场降序 → 负场升序 → 胜率降序；小雨与小陈同为 11 胜且胜率同为 91.7%，但小雨 0 负排前
+  assert.equal(demoStats.opponents[0].name, '小雨');
+  assert.equal(demoStats.opponents[1].name, '小陈');
+  const chen = demoStats.opponents.find((o) => o.name === '小陈');
+  assert.equal(chen.losses, 1);
+  assert.equal(chen.currentStreak, 11);
+  assert.equal(opponentStanding(chen).label, '占据上风');
 });
 
 /* ---------- 正式数据必须为空 ---------- */
@@ -92,11 +112,56 @@ check('连胜、胜率、平局与失利统计', () => {
   assert.equal(s.currentStreak, 4);
   assert.equal(s.bestStreak, 4);
   assert.equal(s.opponentsCount, 3);
-  assert.deepEqual(s.opponents.map((o) => `${o.name}:${o.count}`).slice(0, 1), ['乙:8']);
-  assert.deepEqual(s.opponents.slice(1).map((o) => o.count), [1, 1]);
+  assert.equal(s.defeatedCount, 3);
+  assert.equal(s.unbeatenCount, 2);
+  assert.equal(s.aheadCount, 2);
+  // 逐对手统计：乙 8 胜 0 平 0 负；丙 1 胜 1 平 0 负；甲 1 胜 0 平 2 负
+  assert.deepEqual(s.opponents.map((o) => `${o.name}:${o.wins}胜${o.draws}平${o.losses}负`), ['乙:8胜0平0负', '丙:1胜1平0负', '甲:1胜0平2负']);
+  const yi = s.opponents.find((o) => o.name === '乙');
+  assert.deepEqual({ total: yi.total, rateText: yi.rateText, currentStreak: yi.currentStreak, bestStreak: yi.bestStreak, form: yi.form }, { total: 8, rateText: '100%', currentStreak: 8, bestStreak: 8, form: ['win', 'win', 'win', 'win', 'win'] });
+  const jia = s.opponents.find((o) => o.name === '甲');
+  assert.deepEqual({ total: jia.total, rateText: jia.rateText, currentStreak: jia.currentStreak, bestStreak: jia.bestStreak, form: jia.form, lastResult: jia.lastResult }, { total: 3, rateText: '33.3%', currentStreak: 0, bestStreak: 1, form: ['loss', 'win', 'loss'], lastResult: 'loss' });
+  const bing = s.opponents.find((o) => o.name === '丙');
+  assert.deepEqual({ total: bing.total, rateText: bing.rateText, currentStreak: bing.currentStreak, bestStreak: bing.bestStreak, form: bing.form, lastResult: bing.lastResult }, { total: 2, rateText: '50%', currentStreak: 0, bestStreak: 1, form: ['draw', 'win'], lastResult: 'draw' });
   // 单项游戏的连胜只统计该游戏自己的出场记录，不被其他游戏穿插打断
   assert.equal(s.games.find((g) => g.game === 'A').bestStreak, 6);
   assert.equal(s.games.find((g) => g.game === 'B').bestStreak, 2);
+});
+check('逐对手统计覆盖全胜、全负、平局、多对手与重复名字', () => {
+  const records = [
+    mk('2026-02-01', 'win', '麻将', ['阿明', '阿强']),
+    mk('2026-02-02', 'loss', '麻将', ['阿明', '阿强']),
+    mk('2026-02-03', 'win', '麻将', ['阿明']),
+    mk('2026-02-04', 'win', '麻将', ['阿强', '阿强']),
+    mk('2026-02-05', 'draw', '麻将', ['阿强', '小美']),
+    mk('2026-02-06', 'loss', '麻将', ['小美']),
+    mk('2026-02-07', 'loss', '麻将', ['小美']),
+  ];
+  const s = computeStats(normalizeData({ records, profile: DEFAULT_PROFILE }));
+  assert.equal(s.opponentsCount, 3);
+  assert.equal(s.defeatedCount, 2);
+  assert.equal(s.unbeatenCount, 0);
+  assert.equal(s.aheadCount, 2);
+  assert.deepEqual(s.opponents.map((o) => `${o.name}:${o.wins}胜${o.draws}平${o.losses}负:${o.rateText}`), ['阿明:2胜0平1负:66.7%', '阿强:2胜1平1负:50%', '小美:0胜1平2负:0%']);
+  const ming = s.opponents.find((o) => o.name === '阿明');
+  assert.deepEqual({ currentStreak: ming.currentStreak, bestStreak: ming.bestStreak, form: ming.form, lastPlayed: ming.lastPlayed, lastResult: ming.lastResult }, { currentStreak: 1, bestStreak: 1, form: ['win', 'loss', 'win'], lastPlayed: '2026-02-03', lastResult: 'win' });
+  const qiang = s.opponents.find((o) => o.name === '阿强');
+  assert.deepEqual({ total: qiang.total, currentStreak: qiang.currentStreak, bestStreak: qiang.bestStreak, form: qiang.form, lastResult: qiang.lastResult }, { total: 4, currentStreak: 0, bestStreak: 1, form: ['draw', 'win', 'loss', 'win'], lastResult: 'draw' });
+  // 同一场里重复写同一名字（即使绕过 normalize）也只计一次
+  const dup = computeStats({ records: [{ ...mk('2026-03-01', 'win', '桌游', ['甲', '甲', '甲']), opponents: ['甲', '甲', '甲'] }] });
+  assert.equal(dup.opponents.length, 1);
+  assert.equal(dup.opponents[0].wins, 1);
+  assert.equal(dup.opponents[0].total, 1);
+});
+check('对手局面标签覆盖全部七种情况', () => {
+  assert.equal(opponentStanding({ wins: 10, draws: 0, losses: 0 }).label, '全胜压制');
+  assert.equal(opponentStanding({ wins: 4, draws: 2, losses: 0 }).label, '保持不败');
+  assert.equal(opponentStanding({ wins: 5, draws: 0, losses: 2 }).label, '占据上风');
+  assert.equal(opponentStanding({ wins: 3, draws: 0, losses: 3 }).label, '势均力敌');
+  assert.equal(opponentStanding({ wins: 2, draws: 0, losses: 4 }).label, '暂时落后');
+  assert.equal(opponentStanding({ wins: 0, draws: 1, losses: 2 }).label, '待雪前耻');
+  assert.equal(opponentStanding({ wins: 0, draws: 2, losses: 0 }).label, '难分高下');
+  assert.equal(opponentStanding({ wins: 0, draws: 0, losses: 0 }).label, '尚未交手');
 });
 check('空数据的胜率与连胜不会除零或报错', () => {
   const s = computeStats(emptyData());
@@ -105,6 +170,11 @@ check('空数据的胜率与连胜不会除零或报错', () => {
   assert.equal(s.currentStreak, 0);
   assert.equal(s.bestStreak, 0);
   assert.deepEqual(s.games, []);
+  assert.deepEqual(s.opponents, []);
+  assert.equal(s.opponentsCount, 0);
+  assert.equal(s.defeatedCount, 0);
+  assert.equal(s.unbeatenCount, 0);
+  assert.equal(s.aheadCount, 0);
   assert.equal(formatPercent(1, 3), '33.3%');
   assert.equal(formatPercent(2, 3), '66.7%');
   assert.equal(formatPercent(100, 100), '100%');
