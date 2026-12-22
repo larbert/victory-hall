@@ -806,6 +806,104 @@ body.page-hall {
   letter-spacing: 0.03em;
   overflow-wrap: anywhere;
 }
+.score-parts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 8px;
+  margin-top: 2px;
+}
+.score-part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 10px;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: rgba(226, 188, 106, 0.055);
+  border: 1px solid var(--line);
+  border-radius: 2px;
+}
+.score-part em {
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+.score-part b {
+  display: inline;
+  color: var(--gold-bright);
+  font-family: var(--font-latin);
+  font-weight: 600;
+  font-size: 1.02rem;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+.score-part.is-me {
+  background: linear-gradient(135deg, rgba(244, 217, 147, 0.2), rgba(201, 153, 70, 0.08));
+  border-color: rgba(244, 217, 147, 0.46);
+}
+.score-part.is-me em {
+  color: var(--gold-pale);
+}
+.score-part.is-me b {
+  color: #fff4d5;
+}
+.featured-score-breakdown {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.featured-score-breakdown .score-parts {
+  gap: 8px 9px;
+}
+.featured-score-breakdown .score-part {
+  padding: 7px 13px;
+  gap: 7px;
+}
+.featured-score-breakdown .score-part em {
+  font-size: 0.78rem;
+}
+.featured-score-breakdown .score-part b {
+  display: inline;
+  color: var(--gold-bright);
+  font-family: var(--font-latin);
+  font-weight: 600;
+  font-size: clamp(1.15rem, 1.9vw, 1.55rem);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+.featured-score-breakdown .score-part.is-me b {
+  color: #fff4d5;
+}
+.tl-score-board {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.tl-score-board .score-parts {
+  margin-top: 2px;
+  gap: 6px 7px;
+}
+.tl-score-board .score-part {
+  padding: 4px 9px;
+  gap: 5px;
+}
+.tl-score-board .score-part em {
+  font-size: 0.69rem;
+}
+.tl-score-board .score-part b {
+  display: inline;
+  color: var(--gold-bright);
+  font-family: var(--font-latin);
+  font-weight: 600;
+  font-size: 0.95rem;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+}
+.tl-score-board .score-part.is-me b {
+  color: #fff4d5;
+}
 .featured-opponents {
   min-width: 0;
 }

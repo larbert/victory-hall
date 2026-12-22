@@ -154,17 +154,18 @@
               <p class="field-error" id="err-result" data-error="result" hidden></p>
             </fieldset>
 
-            <div class="field" data-field="score">
-              <label for="f-score">战果 / 比分 <span class="optional">选填</span></label>
-              <input type="text" id="f-score" name="score" maxlength="48" placeholder="如：筹码 4,200 : 0、净胜 86 分、3 : 1" autocomplete="off">
-              <p class="field-error" id="err-score" data-error="score" hidden></p>
-            </div>
-
             <div class="field" data-field="opponents">
               <label for="f-opponents">对手 <span class="optional">选填</span></label>
               <input type="text" id="f-opponents" name="opponents" placeholder="老张、阿伟、小陈（用顿号或逗号分隔）" autocomplete="off">
               <p class="field-hint">每位对手单独累计胜 / 平 / 负、胜率和近期状态，展示在展馆“对手战绩”中。</p>
               <p class="field-error" id="err-opponents" data-error="opponents" hidden></p>
+            </div>
+
+            <div class="field" data-field="score">
+              <label for="f-score">战果 / 比分 <span class="optional">选填</span></label>
+              <input type="text" id="f-score" name="score" maxlength="48" placeholder="如 15 : 11 : 9（我 : 对手1 : 对手2）" autocomplete="off">
+              <p class="field-hint">顺序与上方对手一致：第一个数是我的成绩，后面按对手填写顺序一一对应（自动拆成「我 / 每位对手」展示）。团队赛可直接写文字战果，如「过 A · 3 : 0」。</p>
+              <p class="field-error" id="err-score" data-error="score" hidden></p>
             </div>
 
             <div class="field-row">

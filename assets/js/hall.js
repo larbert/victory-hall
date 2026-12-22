@@ -3,7 +3,7 @@ import {
   STORAGE_KEYS, CATEGORIES, CATEGORY_ORDER, RESULTS,
   escapeHtml, categoryMeta, resultLabel, formatDots, formatDayParts,
   formatMonthDay, formatDuration, formatCount, formatDateTime, formatPercent,
-  normalizeData, emptyData, computeStats, hasDemoRecords, todayISO, parseISODate, opponentStanding,
+  normalizeData, emptyData, computeStats, hasDemoRecords, todayISO, parseISODate, opponentStanding, parseScoreBreakdown,
 } from './core.js';
 import { icon, categoryIcon } from './icons.js';
 import { renderPoster } from './poster.js';
@@ -396,6 +396,14 @@ function recordTitle(record) {
   return record.title || `${record.game} · ${resultLabel(record.result)}`;
 }
 
+function breakdownAria(breakdown, label) {
+  return `${label}${breakdown.prefix ? ` · ${breakdown.prefix}` : ''}：${breakdown.entries.map((e) => `${e.label} ${e.value}`).join('，')}`;
+}
+
+function scorePartsHtml(breakdown) {
+  return `<div class="score-parts">${breakdown.entries.map((e) => `<span class="score-part${e.isMe ? ' is-me' : ''}"><em>${escapeHtml(e.label)}</em><b>${escapeHtml(e.value)}</b></span>`).join('')}</div>`;
+}
+
 function pickSpotlights(stats) {
   const records = stats.records;
   if (!records.length) return { main: null, side: [] };
@@ -433,6 +441,7 @@ function renderFeatured(stats) {
   const mainIsFeatured = Boolean(main.featured);
   const mainTag = mainIsFeatured ? '封神时刻' : '最新高光';
   const mainScore = main.score || RESULTS[main.result]?.name || '';
+  const mainBreakdown = parseScoreBreakdown(main);
   const mainHtml = `
     <article class="featured-main reveal cat-${catKey}" aria-label="${mainIsFeatured ? '封神时刻' : '最新高光'}：${escapeHtml(recordTitle(main))}">
       <div class="featured-watermark" aria-hidden="true">${icon(categoryIcon(main.category))}</div>
@@ -448,11 +457,16 @@ function renderFeatured(stats) {
         <h3 class="featured-title">${escapeHtml(recordTitle(main))}</h3>
         ${main.story ? `<p class="featured-story">${escapeHtml(main.story)}</p>` : ''}
         <div class="featured-result-row">
+          ${mainBreakdown ? `
+          <div class="featured-score featured-score-breakdown" role="group" aria-label="${escapeHtml(breakdownAria(mainBreakdown, '战果'))}">
+            <span class="featured-score-label">战果${mainBreakdown.prefix ? ` · ${escapeHtml(mainBreakdown.prefix)}` : ''}</span>
+            ${scorePartsHtml(mainBreakdown)}
+          </div>` : `
           <div class="featured-score">
             <span class="featured-score-label">${main.score ? '战果' : '结果'}</span>
             <b>${escapeHtml(mainScore)}</b>
-          </div>
-          ${main.opponents?.length ? `
+          </div>`}
+          ${main.opponents?.length && !mainBreakdown ? `
             <div class="featured-opponents">
               <span class="fo-label">对手</span>
               <div class="person-chips">${main.opponents.map((o) => `<span class="person-chip">${escapeHtml(o)}</span>`).join('')}</div>
@@ -547,10 +561,16 @@ function timelineItemHtml(r, index, animate) {
   const key = Object.hasOwn(CATEGORIES, r.category) ? r.category : 'other';
   const parts = formatDayParts(r.date);
   const metaBlocks = [];
-  if (r.score) {
+  const breakdown = parseScoreBreakdown(r);
+  if (breakdown) {
+    const label = r.result === 'win' ? '战果' : '比分';
+    metaBlocks.push(`<div class="tl-score tl-score-board" role="group" aria-label="${escapeHtml(breakdownAria(breakdown, label))}"><span class="tl-score-label">${label}${breakdown.prefix ? ` · ${escapeHtml(breakdown.prefix)}` : ''}</span>${scorePartsHtml(breakdown)}</div>`);
+  } else if (r.score) {
     metaBlocks.push(`<div class="tl-score"><span class="tl-score-label">${r.result === 'win' ? '战果' : '比分'}</span><b>${escapeHtml(r.score)}</b></div>`);
-  }
-  if (r.opponents?.length) {
+    if (r.opponents?.length) {
+      metaBlocks.push(`<div class="tl-opponents"><span class="tl-opponents-label">对手</span><div class="person-chips">${r.opponents.map((o) => `<span class="person-chip">${escapeHtml(o)}</span>`).join('')}</div></div>`);
+    }
+  } else if (r.opponents?.length) {
     metaBlocks.push(`<div class="tl-opponents"><span class="tl-opponents-label">对手</span><div class="person-chips">${r.opponents.map((o) => `<span class="person-chip">${escapeHtml(o)}</span>`).join('')}</div></div>`);
   }
   if (r.duration) {

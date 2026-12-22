@@ -569,6 +569,24 @@ export function opponentStanding({ wins = 0, draws = 0, losses = 0 } = {}) {
   return { key: 'behind', label: '暂时落后' };
 }
 
+/**
+ * 把「我的成绩 : 对手1成绩 : 对手2成绩 …」形式的数字比分拆成逐人对应关系。
+ * 只有数字个数恰好等于“1 + 对手人数”、且格式为纯数字序列时才返回拆分，
+ * 避免把「过 A · 3 : 1」「501 · 3 : 1」等局分/总分误判为逐人比分。
+ */
+export function parseScoreBreakdown(record) {
+  const raw = String(record?.score ?? '').trim();
+  const m = /^(资产|成交额|筹码|积分|奖金)?\s*([\d,]+(?:\s*[:：]\s*[\d,]+)+)$/.exec(raw);
+  if (!m) return null;
+  const values = m[2].split(/\s*[:：]\s*/);
+  const opponents = Array.isArray(record?.opponents) ? record.opponents : [];
+  if (values.length !== opponents.length + 1) return null;
+  return {
+    prefix: m[1] || '',
+    entries: values.map((value, i) => ({ label: i === 0 ? '我' : opponents[i - 1], value, isMe: i === 0 })),
+  };
+}
+
 /* ---------- 指纹：比较草稿与已发布版本，忽略 updatedAt ---------- */
 
 function fnv1a(str) {
