@@ -214,6 +214,23 @@ function normalizeStringArray(value, maxItems, maxLength) {
   return out;
 }
 
+/**
+ * 一场对多位对手时，按“胜场多→胜、负场多→负、否则平”汇总本场综合结果。
+ * 单对手时自然等于该对手的战绩；无对手的记录请直接指定整场结果。
+ */
+export function deriveOverallResult(opponentResults = []) {
+  let wins = 0;
+  let losses = 0;
+  for (const item of opponentResults) {
+    const result = typeof item === 'string' ? item : item?.result;
+    if (result === 'win') wins += 1;
+    else if (result === 'loss') losses += 1;
+  }
+  if (wins > losses) return 'win';
+  if (wins < losses) return 'loss';
+  return 'draw';
+}
+
 export function normalizeRecord(raw, index = 0, { allowDemo = true } = {}) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error(`第 ${index + 1} 条战绩不是有效对象`);
@@ -222,8 +239,39 @@ export function normalizeRecord(raw, index = 0, { allowDemo = true } = {}) {
   if (!game) throw new Error(`第 ${index + 1} 条战绩缺少游戏名称`);
   const date = String(raw.date ?? '').trim();
   if (!parseISODate(date)) throw new Error(`第 ${index + 1} 条战绩的日期无效`);
-  const result = raw.result;
-  if (!Object.hasOwn(RESULTS, result)) throw new Error(`第 ${index + 1} 条战绩的结果无效`);
+  const opponents = normalizeStringArray(raw.opponents, FIELD_LIMITS.opponents, FIELD_LIMITS.opponentLength);
+  let opponentResults;
+  let result;
+  if (raw.opponentResults !== undefined) {
+    if (!Array.isArray(raw.opponentResults)) throw new Error(`第 ${index + 1} 条战绩的对手战绩格式无效`);
+    const resultMap = new Map();
+    for (const item of raw.opponentResults) {
+      if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error(`第 ${index + 1} 条战绩的对手战绩格式无效`);
+      const itemName = typeof item.name === 'string' ? item.name.trim() : '';
+      if (!itemName || !Object.hasOwn(RESULTS, item.result)) throw new Error(`第 ${index + 1} 条战绩存在未填写或无效的对手战绩`);
+      const key = itemName.toLocaleLowerCase('zh-CN');
+      if (resultMap.has(key)) throw new Error(`第 ${index + 1} 条战绩的对手战绩有重复对手：${itemName}`);
+      resultMap.set(key, item.result);
+    }
+    if (resultMap.size !== opponents.length) throw new Error(`第 ${index + 1} 条战绩必须为每位对手各填一个战绩`);
+    opponentResults = opponents.map((name) => {
+      const itemResult = resultMap.get(name.toLocaleLowerCase('zh-CN'));
+      if (!itemResult) throw new Error(`第 ${index + 1} 条战绩缺少对手「${name}」的战绩`);
+      return { name, result: itemResult };
+    });
+    if (opponents.length > 0) {
+      // 有对手时，整场结果始终由每位对手各自的战绩汇总，避免两处口径打架
+      result = deriveOverallResult(opponentResults);
+    } else {
+      result = raw.result;
+      if (!Object.hasOwn(RESULTS, result)) throw new Error(`第 ${index + 1} 条战绩的结果无效`);
+    }
+  } else {
+    // 兼容旧版数据：旧记录只有一个整场结果，迁移为对所列每位对手都是该结果
+    result = raw.result;
+    if (!Object.hasOwn(RESULTS, result)) throw new Error(`第 ${index + 1} 条战绩的结果无效`);
+    opponentResults = opponents.map((name) => ({ name, result }));
+  }
   const category = Object.hasOwn(CATEGORIES, raw.category) ? raw.category : 'other';
   let duration = null;
   if (raw.duration !== null && raw.duration !== undefined && raw.duration !== '') {
@@ -243,7 +291,8 @@ export function normalizeRecord(raw, index = 0, { allowDemo = true } = {}) {
     date,
     result,
     score: cleanText(raw.score, '', FIELD_LIMITS.score),
-    opponents: normalizeStringArray(raw.opponents, FIELD_LIMITS.opponents, FIELD_LIMITS.opponentLength),
+    opponents,
+    opponentResults,
     duration,
     title: cleanText(raw.title, '', FIELD_LIMITS.title),
     story: cleanText(raw.story, '', FIELD_LIMITS.story),
@@ -310,15 +359,40 @@ export function validateRecordInput(input) {
   if (!date) errors.date = '请选择对局日期';
   else if (!parseISODate(date)) errors.date = '日期格式无效';
 
-  const result = input.result;
-  if (!Object.hasOwn(RESULTS, result)) errors.result = '请选择本场结果';
-
   const score = String(input.score ?? '').trim();
   if (score.length > FIELD_LIMITS.score) errors.score = `战果/比分最多 ${FIELD_LIMITS.score} 个字`;
 
   const opponents = parseList(input.opponents);
   if (opponents.length > FIELD_LIMITS.opponents) errors.opponents = `最多填写 ${FIELD_LIMITS.opponents} 位对手`;
   else if (opponents.some((o) => o.length > FIELD_LIMITS.opponentLength)) errors.opponents = `单个对手名最多 ${FIELD_LIMITS.opponentLength} 个字`;
+
+  // 有对手时：必须为名单里的每一位各选一个胜 / 平 / 负，整体结果由各自战绩汇总
+  let opponentResults = [];
+  let result = input.result;
+  if (opponents.length > 0) {
+    const resultMap = new Map();
+    if (Array.isArray(input.opponentResults)) {
+      for (const item of input.opponentResults) {
+        if (!item || typeof item !== 'object') continue;
+        const itemName = typeof item.name === 'string' ? item.name.trim() : '';
+        if (!itemName || !Object.hasOwn(RESULTS, item.result)) continue;
+        resultMap.set(itemName.toLocaleLowerCase('zh-CN'), item.result);
+      }
+    }
+    const missing = [];
+    opponentResults = opponents.map((name) => {
+      const itemResult = resultMap.get(name.toLocaleLowerCase('zh-CN'));
+      if (!itemResult) missing.push(name);
+      return { name, result: itemResult || '' };
+    });
+    if (missing.length) {
+      if (!errors.opponents) errors.opponents = `请为每位对手选择战绩，还差：${missing.join('、')}`;
+    } else {
+      result = deriveOverallResult(opponentResults);
+    }
+  } else if (!Object.hasOwn(RESULTS, result)) {
+    errors.result = '请选择本场结果';
+  }
 
   let duration = null;
   const durationRaw = String(input.duration ?? '').trim();
@@ -348,6 +422,7 @@ export function validateRecordInput(input) {
     result,
     score,
     opponents,
+    opponentResults,
     duration,
     title,
     story,
@@ -461,10 +536,12 @@ export function computeStats(data) {
   const opponentsMap = new Map();
   for (const r of chronological) {
     const seenInRecord = new Set();
+    const perRecordResults = new Map((r.opponentResults ?? []).map((item) => [item.name.toLocaleLowerCase('zh-CN'), item.result]));
     for (const name of r.opponents) {
       const key = name.toLocaleLowerCase('zh-CN');
       if (seenInRecord.has(key)) continue;
       seenInRecord.add(key);
+      const opponentResult = perRecordResults.get(key) ?? r.result;
       let o = opponentsMap.get(key);
       if (!o) {
         o = {
@@ -480,13 +557,13 @@ export function computeStats(data) {
       o.total += 1;
       o.lastPlayed = r.date;
       o.lastGame = r.game;
-      o.lastResult = r.result;
-      if (r.result === 'win') {
+      o.lastResult = opponentResult;
+      if (opponentResult === 'win') {
         o.wins += 1;
         o.running += 1;
         if (o.running > o.bestStreak) o.bestStreak = o.running;
       } else {
-        if (r.result === 'draw') o.draws += 1;
+        if (opponentResult === 'draw') o.draws += 1;
         else o.losses += 1;
         o.running = 0;
       }
@@ -501,15 +578,17 @@ export function computeStats(data) {
   // 近期状态（从新到旧，最多 5 场）与当前连胜：只看这位对手自己的交手序列
   for (const r of sorted) {
     const seenInRecord = new Set();
+    const perRecordResults = new Map((r.opponentResults ?? []).map((item) => [item.name.toLocaleLowerCase('zh-CN'), item.result]));
     for (const name of r.opponents) {
       const key = name.toLocaleLowerCase('zh-CN');
       if (seenInRecord.has(key)) continue;
       seenInRecord.add(key);
       const o = opponentsMap.get(key);
       if (!o) continue;
-      if (o.form.length < 5) o.form.push(r.result);
+      const opponentResult = perRecordResults.get(key) ?? r.result;
+      if (o.form.length < 5) o.form.push(opponentResult);
       if (!o._csDone) {
-        if (r.result === 'win') o.currentStreak += 1;
+        if (opponentResult === 'win') o.currentStreak += 1;
         else o._csDone = true;
       }
     }

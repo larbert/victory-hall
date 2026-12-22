@@ -21,6 +21,20 @@
         "阿伟",
         "小陈"
       ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "loss"
+        },
+        {
+          "name": "阿伟",
+          "result": "loss"
+        },
+        {
+          "name": "小陈",
+          "result": "loss"
+        }
+      ],
       "duration": 110,
       "title": "开局不算数，先让一圈",
       "story": "第一圈就踩中高价地，资金链断裂。作为全馆唯一黑历史，特此留档，以儆效尤。",
@@ -44,6 +58,20 @@
         "阿伟",
         "小陈",
         "小雨"
+      ],
+      "opponentResults": [
+        {
+          "name": "阿伟",
+          "result": "win"
+        },
+        {
+          "name": "小陈",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        }
       ],
       "duration": 95,
       "title": "一砖一瓦，砌出胜局",
@@ -69,6 +97,20 @@
         "老王",
         "大鹏"
       ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "老王",
+          "result": "win"
+        },
+        {
+          "name": "大鹏",
+          "result": "win"
+        }
+      ],
       "duration": 165,
       "title": "南风圈连庄，三家沉默",
       "story": "南风圈手感发烫，连庄四把，最后一把门清自摸，三家同时推牌。",
@@ -92,6 +134,16 @@
         "老张",
         "阿伟"
       ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "阿伟",
+          "result": "win"
+        }
+      ],
       "duration": 58,
       "title": "春天一把过，炸弹没捂热",
       "story": "三局全胜，其中两局春天；对面的炸弹还没出手，牌局已经结束。",
@@ -114,6 +166,16 @@
       "opponents": [
         "阿伟",
         "小雨"
+      ],
+      "opponentResults": [
+        {
+          "name": "阿伟",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        }
       ],
       "duration": 45,
       "title": "贵族预订，步步领先",
@@ -139,6 +201,24 @@
         "阿杰",
         "阿伟"
       ],
+      "opponentResults": [
+        {
+          "name": "老王",
+          "result": "loss"
+        },
+        {
+          "name": "大鹏",
+          "result": "loss"
+        },
+        {
+          "name": "阿杰",
+          "result": "loss"
+        },
+        {
+          "name": "阿伟",
+          "result": "loss"
+        }
+      ],
       "duration": 130,
       "title": "河牌一张，学费交齐",
       "story": "翻牌后顶对领先，河牌被反超。唯一一次筹码清空，记在这里提醒自己：永远敬畏河牌。",
@@ -161,6 +241,16 @@
       "opponents": [
         "老张",
         "小雨"
+      ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        }
       ],
       "duration": 78,
       "title": "一路升到 A，配合零失误",
@@ -186,6 +276,20 @@
         "小陈",
         "小雨"
       ],
+      "opponentResults": [
+        {
+          "name": "阿伟",
+          "result": "win"
+        },
+        {
+          "name": "小陈",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        }
+      ],
       "duration": 52,
       "title": "低买高卖，三件藏品翻五倍",
       "story": "把一幅无人问津的现代派作品炒到全场最高价，最后靠三件藏品锁定成交额第一。",
@@ -209,6 +313,20 @@
         "老张",
         "老王",
         "阿杰"
+      ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "老王",
+          "result": "win"
+        },
+        {
+          "name": "阿杰",
+          "result": "win"
+        }
       ],
       "duration": 140,
       "title": "不声不响，一把清一色",
@@ -234,6 +352,20 @@
         "小雨",
         "老张"
       ],
+      "opponentResults": [
+        {
+          "name": "阿伟",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        },
+        {
+          "name": "老张",
+          "result": "win"
+        }
+      ],
       "duration": 88,
       "title": "强盗都拦不住的发育",
       "story": "被强盗压了两轮，靠港口交易硬生生转起来，最后一回合连拿两分。",
@@ -256,6 +388,16 @@
       "opponents": [
         "老张",
         "小雨"
+      ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "draw"
+        },
+        {
+          "name": "小雨",
+          "result": "draw"
+        }
       ],
       "duration": 115,
       "title": "打到天黑，握手言和",
@@ -282,6 +424,24 @@
         "阿杰",
         "小陈"
       ],
+      "opponentResults": [
+        {
+          "name": "老王",
+          "result": "win"
+        },
+        {
+          "name": "大鹏",
+          "result": "win"
+        },
+        {
+          "name": "阿杰",
+          "result": "win"
+        },
+        {
+          "name": "小陈",
+          "result": "win"
+        }
+      ],
       "duration": 150,
       "title": "慢打埋伏，河牌收网",
       "story": "翻牌中暗三，一路慢打设伏，河牌等来对手的重注，稳稳收下底池。",
@@ -305,6 +465,16 @@
         "阿伟",
         "小雨"
       ],
+      "opponentResults": [
+        {
+          "name": "阿伟",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        }
+      ],
       "duration": 50,
       "title": "差一张卡，刚好我先拿",
       "story": "全场最胶着的一局，最后一轮抢先买下 5 分卡，以 2 分优势绝杀。",
@@ -327,6 +497,16 @@
       "opponents": [
         "老张",
         "阿杰"
+      ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "阿杰",
+          "result": "win"
+        }
       ],
       "duration": 66,
       "title": "连炸带春天，地主也要讲礼貌",
@@ -352,6 +532,20 @@
         "老王",
         "大鹏"
       ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "老王",
+          "result": "win"
+        },
+        {
+          "name": "大鹏",
+          "result": "win"
+        }
+      ],
       "duration": 175,
       "title": "杠上开花，直接把场子打热",
       "story": "两次明杠一次暗杠，其中一杠直接开花。最终净胜 120 分，刷新个人单场纪录。",
@@ -376,6 +570,20 @@
         "小陈",
         "小雨"
       ],
+      "opponentResults": [
+        {
+          "name": "阿伟",
+          "result": "win"
+        },
+        {
+          "name": "小陈",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        }
+      ],
       "duration": 102,
       "title": "城市连发，四城终结",
       "story": "靠麦矿组合疯狂升级城市，第四个城市落成时，对手还在为修路发愁。",
@@ -397,6 +605,12 @@
       "score": "501 · 3 : 1",
       "opponents": [
         "阿杰"
+      ],
+      "opponentResults": [
+        {
+          "name": "阿杰",
+          "result": "win"
+        }
       ],
       "duration": 35,
       "title": "最后一镖，正中红心",
@@ -420,6 +634,16 @@
       "opponents": [
         "老张",
         "小雨"
+      ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "小雨",
+          "result": "win"
+        }
       ],
       "duration": 70,
       "title": "零封过 A，配合天衣无缝",
@@ -446,6 +670,24 @@
         "阿杰",
         "小陈"
       ],
+      "opponentResults": [
+        {
+          "name": "老王",
+          "result": "win"
+        },
+        {
+          "name": "大鹏",
+          "result": "win"
+        },
+        {
+          "name": "阿杰",
+          "result": "win"
+        },
+        {
+          "name": "小陈",
+          "result": "win"
+        }
+      ],
       "duration": 160,
       "title": "同花听牌，精准出击",
       "story": "转牌成同花，对手主动送筹码；最后一手用坚果同花收完全场。",
@@ -469,6 +711,20 @@
         "老王",
         "阿杰",
         "大鹏"
+      ],
+      "opponentResults": [
+        {
+          "name": "老王",
+          "result": "win"
+        },
+        {
+          "name": "阿杰",
+          "result": "win"
+        },
+        {
+          "name": "大鹏",
+          "result": "win"
+        }
       ],
       "duration": 150,
       "title": "稳扎稳打，细水长流",
@@ -494,6 +750,20 @@
         "阿伟",
         "小陈"
       ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "阿伟",
+          "result": "win"
+        },
+        {
+          "name": "小陈",
+          "result": "win"
+        }
+      ],
       "duration": 125,
       "title": "从哪里跌倒，就从哪里买街",
       "story": "上次在这里垫底，这次连下三条街，用旅馆把对手一个个送出场。",
@@ -516,6 +786,16 @@
       "opponents": [
         "老张",
         "阿伟"
+      ],
+      "opponentResults": [
+        {
+          "name": "老张",
+          "result": "win"
+        },
+        {
+          "name": "阿伟",
+          "result": "win"
+        }
       ],
       "duration": 82,
       "title": "决胜局剩一张，硬是跑掉",
@@ -541,6 +821,24 @@
         "大鹏",
         "阿杰",
         "小陈"
+      ],
+      "opponentResults": [
+        {
+          "name": "老王",
+          "result": "win"
+        },
+        {
+          "name": "大鹏",
+          "result": "win"
+        },
+        {
+          "name": "阿杰",
+          "result": "win"
+        },
+        {
+          "name": "小陈",
+          "result": "win"
+        }
       ],
       "duration": 170,
       "title": "年终总冠军，筹码全收",

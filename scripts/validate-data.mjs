@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import {
   DEFAULT_PROFILE, computeStats, emptyData, formatPercent, formatDuration,
   hashData, hasDemoRecords, normalizeData, normalizeRecord, parseISODate, validateRecordInput, validateProfileInput,
-  CATEGORY_ORDER, CATEGORIES, parseList, formatDots, opponentStanding, parseScoreBreakdown,
+  CATEGORY_ORDER, CATEGORIES, parseList, formatDots, opponentStanding, parseScoreBreakdown, deriveOverallResult,
 } from '../assets/js/core.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,6 +49,10 @@ check('每场演示战绩字段完整、日期合法、ID 唯一', () => {
     assert.ok(['win', 'draw', 'loss'].includes(r.result));
     assert.ok(r.score && r.title && r.story && r.opponents.length && r.tags.length && r.duration > 0);
     assert.equal(new Set(r.opponents.map((x) => x.toLowerCase())).size, r.opponents.length, '同一场对手应去重');
+    assert.equal(r.opponentResults.length, r.opponents.length, '每位对手都必须有自己的战绩');
+    assert.deepEqual(r.opponentResults.map((x) => x.name), r.opponents, '对手战绩名字与顺序应与对手列表一致');
+    assert.ok(r.opponentResults.every((x) => ['win', 'draw', 'loss'].includes(x.result)));
+    assert.equal(r.result, deriveOverallResult(r.opponentResults), '整场结果应与逐对手战绩汇总一致');
   }
 });
 check('演示数据分布覆盖桌游、麻将、扑克与其他', () => {
@@ -173,6 +177,43 @@ check('逐对手统计覆盖全胜、全负、平局、多对手与重复名字'
   assert.equal(dup.opponents[0].wins, 1);
   assert.equal(dup.opponents[0].total, 1);
 });
+check('单场内每位对手可分别取胜 / 平 / 负，整场与逐对手统计各按自己的战绩计算', () => {
+  const records = [
+    { ...mk('2026-04-01', 'win', '桌游', ['甲', '乙', '丙']), result: 'win', opponentResults: [{ name: '甲', result: 'win' }, { name: '乙', result: 'draw' }, { name: '丙', result: 'loss' }] },
+    { ...mk('2026-04-02', 'win', '桌游', ['甲', '乙']), result: 'win', opponentResults: [{ name: '甲', result: 'draw' }, { name: '乙', result: 'win' }] },
+  ];
+  const n = normalizeData({ records, profile: DEFAULT_PROFILE });
+  assert.equal(n.records[0].result, 'draw'); // 1 胜 1 平 1 负 → 胜负相同，本场综合为平
+  assert.equal(n.records[1].result, 'win'); // 1 胜 1 平 → 胜场多于负场，本场综合为胜
+  assert.deepEqual(n.records[0].opponentResults, [{ name: '甲', result: 'win' }, { name: '乙', result: 'draw' }, { name: '丙', result: 'loss' }]);
+  const s = computeStats(n);
+  assert.deepEqual({ total: s.total, wins: s.wins, draws: s.draws, losses: s.losses }, { total: 2, wins: 1, draws: 1, losses: 0 });
+  assert.deepEqual(s.opponents.map((o) => `${o.name}:${o.wins}胜${o.draws}平${o.losses}负:${o.rateText}`), ['甲:1胜1平0负:50%', '乙:1胜1平0负:50%', '丙:0胜0平1负:0%']);
+  assert.equal(s.opponentsCount, 3);
+  assert.equal(s.defeatedCount, 2);
+  assert.equal(s.unbeatenCount, 2);
+  assert.equal(s.aheadCount, 2);
+  const jia = s.opponents.find((o) => o.name === '甲');
+  assert.deepEqual({ form: jia.form, currentStreak: jia.currentStreak, bestStreak: jia.bestStreak }, { form: ['draw', 'win'], currentStreak: 0, bestStreak: 1 });
+  const yi = s.opponents.find((o) => o.name === '乙');
+  assert.deepEqual({ form: yi.form, currentStreak: yi.currentStreak, bestStreak: yi.bestStreak }, { form: ['win', 'draw'], currentStreak: 1, bestStreak: 1 });
+  const bing = s.opponents.find((o) => o.name === '丙');
+  assert.deepEqual({ form: bing.form, currentStreak: bing.currentStreak, bestStreak: bing.bestStreak, lastResult: bing.lastResult }, { form: ['loss'], currentStreak: 0, bestStreak: 0, lastResult: 'loss' });
+  // 只改某位对手的战绩，草稿指纹也必须变化
+  const changed = { ...n, records: n.records.map((r, i) => (i === 0 ? { ...r, opponentResults: r.opponentResults.map((x) => (x.name === '乙' ? { ...x, result: 'win' } : x)) } : r)) };
+  assert.notEqual(hashData(n), hashData(changed));
+});
+check('整体结果汇总规则：胜场多则胜、负场多则负、否则平', () => {
+  assert.equal(deriveOverallResult([{ result: 'win' }]), 'win');
+  assert.equal(deriveOverallResult([{ result: 'draw' }]), 'draw');
+  assert.equal(deriveOverallResult([{ result: 'loss' }]), 'loss');
+  assert.equal(deriveOverallResult([{ result: 'win' }, { result: 'win' }, { result: 'loss' }]), 'win');
+  assert.equal(deriveOverallResult([{ result: 'win' }, { result: 'loss' }]), 'draw');
+  assert.equal(deriveOverallResult([{ result: 'win' }, { result: 'draw' }]), 'win');
+  assert.equal(deriveOverallResult([{ result: 'draw' }, { result: 'draw' }]), 'draw');
+  assert.equal(deriveOverallResult([{ result: 'loss' }, { result: 'draw' }]), 'loss');
+  assert.equal(deriveOverallResult([{ result: 'win' }, { result: 'loss' }, { result: 'loss' }]), 'loss');
+});
 check('对手局面标签覆盖全部七种情况', () => {
   assert.equal(opponentStanding({ wins: 10, draws: 0, losses: 0 }).label, '全胜压制');
   assert.equal(opponentStanding({ wins: 4, draws: 2, losses: 0 }).label, '保持不败');
@@ -232,23 +273,49 @@ check('日期解析拒绝非法日期', () => {
 });
 
 /* ---------- 校验规则 ---------- */
-const baseInput = { game: '掼蛋', category: 'poker', date: '2026-12-20', result: 'win', score: '过 A · 3 : 1', opponents: '老张、阿伟, 小陈，老张', duration: '80', tags: '零封、过A', title: '头游', story: '', featured: true };
+const baseInput = { game: '掼蛋', category: 'poker', date: '2026-12-20', result: 'loss', score: '过 A · 3 : 1', opponents: '老张、阿伟, 小陈，老张', opponentResults: [{ name: '老张', result: 'win' }, { name: '阿伟', result: 'draw' }, { name: '小陈', result: 'loss' }], duration: '80', tags: '零封、过A', title: '头游', story: '', featured: true };
 check('合法表单输入通过校验并清洗列表', () => {
   const { valid, value } = validateRecordInput(baseInput);
   assert.equal(valid, true);
   assert.deepEqual(value.opponents, ['老张', '阿伟', '小陈']);
+  assert.deepEqual(value.opponentResults, [{ name: '老张', result: 'win' }, { name: '阿伟', result: 'draw' }, { name: '小陈', result: 'loss' }]);
+  assert.equal(value.result, 'draw'); // 1 胜 1 平 1 负；整场结果由逐对手战绩自动汇总，忽略调用方传入的旧 result
   assert.deepEqual(value.tags, ['零封', '过A']);
   assert.equal(value.duration, 80);
   assert.equal(value.featured, true);
 });
+check('有对手时每位对手都必须单独选择战绩，缺一个都不能保存', () => {
+  const missingAll = validateRecordInput({ ...baseInput, opponentResults: [] });
+  assert.equal(missingAll.valid, false);
+  assert.match(missingAll.errors.opponents, /请为每位对手选择战绩/);
+  for (const name of ['老张', '阿伟', '小陈']) assert.match(missingAll.errors.opponents, new RegExp(name));
+  const missingOne = validateRecordInput({ ...baseInput, opponentResults: [{ name: '老张', result: 'win' }, { name: '阿伟', result: '' }, { name: '小陈', result: 'loss' }] });
+  assert.equal(missingOne.valid, false);
+  assert.match(missingOne.errors.opponents, /阿伟/);
+  assert.doesNotMatch(missingOne.errors.opponents, /老张|小陈/);
+  // 单对手：该对手的战绩就是本场结果
+  const single = validateRecordInput({ ...baseInput, opponents: '老张', opponentResults: [{ name: '老张', result: 'loss' }] });
+  assert.equal(single.valid, true);
+  assert.equal(single.value.result, 'loss');
+  assert.deepEqual(single.value.opponentResults, [{ name: '老张', result: 'loss' }]);
+  // 无对手（单人记录）：整场结果手动选择
+  const soloWin = validateRecordInput({ ...baseInput, opponents: '', opponentResults: [], result: 'win' });
+  assert.equal(soloWin.valid, true);
+  assert.equal(soloWin.value.result, 'win');
+  assert.deepEqual(soloWin.value.opponents, []);
+  assert.deepEqual(soloWin.value.opponentResults, []);
+  const soloBad = validateRecordInput({ ...baseInput, opponents: '', opponentResults: [], result: 'meh' });
+  assert.equal(soloBad.valid, false);
+  assert.ok(soloBad.errors.result);
+});
 check('非法输入被逐项拦截', () => {
-  const bad = validateRecordInput({ ...baseInput, game: ' ', category: 'nope', date: '2026-02-30', result: 'meh', duration: '0', opponents: Array.from({ length: 20 }, (_, i) => `对手${i}`).join('、') });
+  const bad = validateRecordInput({ ...baseInput, game: ' ', category: 'nope', date: '2026-02-30', duration: '0', opponents: Array.from({ length: 20 }, (_, i) => `对手${i}`).join('、'), opponentResults: [] });
   assert.equal(bad.valid, false);
-  for (const key of ['game', 'category', 'date', 'result', 'duration', 'opponents']) assert.ok(bad.errors[key], `应报 ${key} 错误`);
+  for (const key of ['game', 'category', 'date', 'duration', 'opponents']) assert.ok(bad.errors[key], `应报 ${key} 错误`);
   assert.equal(validateRecordInput({ ...baseInput, duration: '12.5' }).valid, false);
   assert.equal(validateRecordInput({ ...baseInput, duration: '1441' }).valid, false);
   assert.equal(validateRecordInput({ ...baseInput, title: '长'.repeat(61) }).valid, false);
-  assert.equal(validateRecordInput({ ...baseInput, result: 'draw', duration: '', featured: false }).valid, true);
+  assert.equal(validateRecordInput({ ...baseInput, duration: '', featured: false }).valid, true);
 });
 check('铭牌字段校验与长度上限', () => {
   assert.equal(validateProfileInput({ ...DEFAULT_PROFILE }).valid, true);
@@ -271,6 +338,21 @@ check('脏数据被 normalizeData 明确拒绝', () => {
   assert.throws(() => normalizeData({ records: [{ game: '', date: '2026-01-01', result: 'win' }] }));
   assert.throws(() => normalizeData({ records: [{ game: 'x', date: 'bad', result: 'win' }] }));
   assert.throws(() => normalizeData({ records: [{ game: 'x', date: '2026-01-01', result: 'win', duration: 99999 }] }));
+  const base = { game: 'x', date: '2026-01-01', category: 'boardgame', score: '', tags: [], title: '', story: '' };
+  // 显式提供了 opponentResults，就必须与对手名单一一对应；缺人 / 多人 / 无效结果 / 重复都拒绝
+  assert.throws(() => normalizeData({ records: [{ ...base, result: 'win', opponents: ['甲', '乙'], opponentResults: [{ name: '甲', result: 'win' }] }] }), /必须为每位对手各填一个战绩/);
+  assert.throws(() => normalizeData({ records: [{ ...base, result: 'win', opponents: ['甲'], opponentResults: [{ name: '甲', result: 'win' }, { name: '乙', result: 'loss' }] }] }), /必须为每位对手各填一个战绩/);
+  assert.throws(() => normalizeData({ records: [{ ...base, result: 'win', opponents: ['甲'], opponentResults: [{ name: '甲', result: '' }] }] }), /未填写或无效/);
+  assert.throws(() => normalizeData({ records: [{ ...base, result: 'win', opponents: ['甲', '乙'], opponentResults: [{ name: '甲', result: 'win' }, { name: '甲', result: 'draw' }] }] }), /重复对手/);
+  assert.throws(() => normalizeData({ records: [{ ...base, result: 'win', opponents: ['甲'], opponentResults: 'oops' }] }), /格式无效/);
+});
+check('旧版记录（无 opponentResults）自动迁移为每位对手继承原整场战绩', () => {
+  const legacy = normalizeRecord({ ...mk('2026-01-01', 'draw', '麻将', ['老张', '阿伟', '小陈']) });
+  assert.deepEqual(legacy.opponentResults, [{ name: '老张', result: 'draw' }, { name: '阿伟', result: 'draw' }, { name: '小陈', result: 'draw' }]);
+  assert.equal(legacy.result, 'draw');
+  const solo = normalizeRecord({ ...mk('2026-01-02', 'loss', '单人游戏', []) });
+  assert.deepEqual(solo.opponentResults, []);
+  assert.equal(solo.result, 'loss');
 });
 check('草稿指纹忽略 updatedAt，但能识别内容变化', () => {
   const a = emptyData();

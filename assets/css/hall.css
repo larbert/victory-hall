@@ -850,6 +850,43 @@ body.page-hall {
 .score-part.is-me b {
   color: #fff4d5;
 }
+.score-part.result-win {
+  border-color: rgba(226, 188, 106, 0.3);
+}
+.score-part.result-draw {
+  border-color: rgba(185, 173, 152, 0.32);
+}
+.score-part.result-loss {
+  border-color: rgba(197, 124, 116, 0.36);
+}
+.score-part-result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.score-part.result-win .score-part-result {
+  color: #1b1206;
+  background: linear-gradient(135deg, #f5dda4, #cf9c4e);
+}
+.score-part.result-draw .score-part-result {
+  color: #ded5c5;
+  background: rgba(185, 173, 152, 0.12);
+  border: 1px solid rgba(185, 173, 152, 0.42);
+}
+.score-part.result-loss .score-part-result {
+  color: #e6a6a0;
+  background: rgba(197, 124, 116, 0.1);
+  border: 1px solid rgba(197, 124, 116, 0.5);
+}
 .featured-score-breakdown {
   flex: 1 1 auto;
   min-width: 0;
@@ -922,6 +959,43 @@ body.page-hall {
   background: rgba(226, 188, 106, 0.055);
   border: 1px solid var(--line);
   border-radius: 2px;
+}
+.person-chip.result-win {
+  border-color: rgba(226, 188, 106, 0.3);
+}
+.person-chip.result-draw {
+  border-color: rgba(185, 173, 152, 0.32);
+}
+.person-chip.result-loss {
+  border-color: rgba(197, 124, 116, 0.36);
+}
+.chip-result {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 5px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  font-family: var(--font-body);
+  font-style: normal;
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+.person-chip.result-win .chip-result {
+  color: #1b1206;
+  background: linear-gradient(135deg, #f5dda4, #cf9c4e);
+}
+.person-chip.result-draw .chip-result {
+  color: #ded5c5;
+  background: rgba(185, 173, 152, 0.12);
+  border: 1px solid rgba(185, 173, 152, 0.4);
+}
+.person-chip.result-loss .chip-result {
+  color: #e6a6a0;
+  background: rgba(197, 124, 116, 0.1);
+  border: 1px solid rgba(197, 124, 116, 0.5);
 }
 .featured-tags {
   display: flex;

@@ -3,7 +3,7 @@ import {
   STORAGE_KEYS, CATEGORIES, CATEGORY_ORDER, RESULTS, DEFAULT_PROFILE, PROFILE_LIMITS, FIELD_LIMITS, GAME_PRESETS,
   escapeHtml, makeId, emptyData, normalizeData, validateRecordInput, validateProfileInput,
   computeStats, hashData, hasDemoRecords, countDemoRecords, sortRecordsDesc,
-  formatDots, formatDuration, todayISO, categoryMeta, resultLabel,
+  formatDots, formatDuration, todayISO, categoryMeta, resultLabel, parseList, deriveOverallResult,
 } from './core.js';
 import { icon, categoryIcon } from './icons.js';
 
@@ -19,6 +19,7 @@ const state = {
   publishedAvailable: false,
   editingId: null,
   categoryTouched: false,
+  opponentResultsDraft: new Map(),
   search: '',
   filterCategory: 'all',
   activeTab: 'records',
@@ -247,6 +248,7 @@ function clearFormErrors() {
 
 function showFormErrors(errors) {
   const form = $('#recordForm');
+  if (errors.opponents) renderOpponentResultRows({ markMissing: true });
   for (const [key, message] of Object.entries(errors)) {
     const errEl = document.getElementById(`err-${key}`);
     if (errEl) { errEl.textContent = message; errEl.hidden = false; }
@@ -260,6 +262,80 @@ function showFormErrors(errors) {
   const banner = $('#formError');
   banner.textContent = '还有几项需要补充或修正，请检查下方标红的字段。';
   banner.hidden = false;
+}
+
+function opponentKey(name) {
+  return String(name ?? '').trim().toLocaleLowerCase('zh-CN');
+}
+
+function getOpponentNamesFromInput() {
+  return parseList($('#f-opponents').value);
+}
+
+/** 根据“对手”输入框里的名字，为每个人渲染一行必选的胜 / 平 / 负 */
+function renderOpponentResultRows({ markMissing = false } = {}) {
+  const names = getOpponentNamesFromInput();
+  const activeKeys = new Set(names.map(opponentKey));
+  for (const key of [...state.opponentResultsDraft.keys()]) {
+    if (!activeKeys.has(key)) state.opponentResultsDraft.delete(key);
+  }
+  const container = $('#opponentResults');
+  container.hidden = names.length === 0;
+  if (!names.length) {
+    container.innerHTML = '';
+    updateDerivedResultUI();
+    return;
+  }
+  container.innerHTML = names.map((name, i) => {
+    const key = opponentKey(name);
+    const selected = state.opponentResultsDraft.get(key) || '';
+    const missing = markMissing && !selected;
+    const group = `opp-result-${i}`;
+    return `
+      <div class="opponent-result-row${missing ? ' is-missing' : ''}" data-key="${escapeHtml(key)}">
+        <div class="opponent-result-name">
+          <span class="opponent-index" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
+          <span class="opponent-name-text">${escapeHtml(name)}</span>
+        </div>
+        <div class="opponent-result-options" role="radiogroup" aria-label="对${escapeHtml(name)}的战绩（必选）">
+          ${['win', 'draw', 'loss'].map((res) => `
+            <label class="opp-option opp-${res}">
+              <input type="radio" name="${group}" value="${res}"${selected === res ? ' checked' : ''}>
+              <span>${resultLabel(res)}</span>
+            </label>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+  updateDerivedResultUI();
+}
+
+/** 有对手时隐藏手动整场结果，实时显示每个人的选择与自动汇总结果 */
+function updateDerivedResultUI() {
+  const names = getOpponentNamesFromInput();
+  const segmented = $('#resultSegmented');
+  const derived = $('#derivedResult');
+  if (!names.length) {
+    segmented.hidden = false;
+    derived.hidden = true;
+    derived.innerHTML = '';
+    derived.classList.remove('is-pending');
+    return;
+  }
+  segmented.hidden = true;
+  derived.hidden = false;
+  const parts = names.map((name) => ({ name, result: state.opponentResultsDraft.get(opponentKey(name)) || '' }));
+  const missing = parts.filter((p) => !p.result);
+  derived.classList.toggle('is-pending', missing.length > 0);
+  if (missing.length) {
+    derived.innerHTML = `<span class="derived-label">本场综合结果</span><span class="derived-badge">待补齐 ${missing.length} 人</span><span class="derived-detail">还未选择战绩：${missing.map((m) => escapeHtml(m.name)).join('、')}</span>`;
+    return;
+  }
+  const wins = parts.filter((p) => p.result === 'win').length;
+  const draws = parts.filter((p) => p.result === 'draw').length;
+  const losses = parts.filter((p) => p.result === 'loss').length;
+  const overall = deriveOverallResult(parts);
+  derived.innerHTML = `<span class="derived-label">本场综合结果</span><span class="derived-badge result-${overall}">${resultLabel(overall)}</span><span class="derived-detail">${wins} 胜 ${draws} 平 ${losses} 负 · 已为 <b>${parts.length}</b> 位对手分别记录战绩</span>`;
 }
 
 function updateStoryCount() {
@@ -286,26 +362,41 @@ function fillForm(record = null) {
   const result = record?.result ?? 'win';
   for (const radio of $$('input[name="result"]', form)) radio.checked = radio.value === result;
   $('#f-score').value = record?.score ?? '';
-  $('#f-opponents').value = (record?.opponents ?? []).join('、');
+  const names = record?.opponents ?? [];
+  const draftMap = new Map();
+  if (record) {
+    if (Array.isArray(record.opponentResults) && record.opponentResults.length === names.length) {
+      for (const item of record.opponentResults) draftMap.set(opponentKey(item.name), item.result);
+    } else {
+      // 理论上 normalizeData 已迁移旧记录；这里再兜底一层
+      for (const name of names) draftMap.set(opponentKey(name), record.result);
+    }
+  }
+  state.opponentResultsDraft = draftMap;
+  $('#f-opponents').value = names.join('、');
   $('#f-duration').value = record?.duration ?? '';
   $('#f-tags').value = (record?.tags ?? []).join('、');
   $('#f-title').value = record?.title ?? '';
   $('#f-story').value = record?.story ?? '';
   $('#f-featured').checked = Boolean(record?.featured);
   clearFormErrors();
+  renderOpponentResultRows();
   updateStoryCount();
   updateFormMode();
 }
 
 function readForm() {
   const form = $('#recordForm');
+  const opponents = getOpponentNamesFromInput();
+  const opponentResults = opponents.map((name) => ({ name, result: state.opponentResultsDraft.get(opponentKey(name)) || '' }));
   return {
     game: $('#f-game').value,
     category: $('#f-category').value,
     date: $('#f-date').value,
     result: form.querySelector('input[name="result"]:checked')?.value ?? '',
     score: $('#f-score').value,
-    opponents: $('#f-opponents').value,
+    opponents,
+    opponentResults,
     duration: $('#f-duration').value,
     tags: $('#f-tags').value,
     title: $('#f-title').value,
@@ -352,7 +443,10 @@ function recordItemHtml(r, index) {
         <p class="ar-title${r.title ? '' : ' is-untitled'}">${escapeHtml(recordTitle(r))}</p>
         <div class="ar-meta">
           ${r.score ? `<span><strong>${escapeHtml(r.score)}</strong></span>` : ''}
-          ${r.opponents.length ? `<span>对手：${escapeHtml(r.opponents.join('、'))}</span>` : ''}
+          ${r.opponents.length ? `<span>对手：${escapeHtml(r.opponents.map((name) => {
+            const res = r.opponentResults?.find((x) => opponentKey(x.name) === opponentKey(name))?.result;
+            return `${name}（${res ? resultLabel(res) : '未填'}）`;
+          }).join('、'))}</span>` : ''}
           ${r.duration ? `<span>用时 ${formatDuration(r.duration)}</span>` : ''}
         </div>
       </div>
@@ -471,8 +565,12 @@ function handleSaveRecord(event) {
   if (!valid) {
     showFormErrors(errors);
     const firstKey = Object.keys(errors)[0];
-    const field = $(`#recordForm [data-field="${firstKey}"]`);
-    (field?.querySelector('input:not([type="radio"]), select, textarea') ?? $('#recordForm'))?.focus();
+    if (firstKey === 'opponents') {
+      ($('#recordForm .opponent-result-row.is-missing input[type="radio"]') ?? $('#f-opponents'))?.focus();
+    } else {
+      const field = $(`#recordForm [data-field="${firstKey}"]`);
+      (field?.querySelector('input:not([type="radio"]), select, textarea') ?? $('#recordForm'))?.focus();
+    }
     return;
   }
   const now = new Date().toISOString();
@@ -1001,6 +1099,25 @@ function bindFormEvents() {
   const form = $('#recordForm');
   form.addEventListener('submit', handleSaveRecord);
   $('#f-story').addEventListener('input', updateStoryCount);
+  $('#f-opponents').addEventListener('input', () => {
+    renderOpponentResultRows();
+  });
+  $('#opponentResults').addEventListener('change', (event) => {
+    const input = event.target.closest('input[type="radio"]');
+    if (!input) return;
+    const row = input.closest('.opponent-result-row');
+    const key = row?.dataset.key;
+    if (!key) return;
+    state.opponentResultsDraft.set(key, input.value);
+    row.classList.remove('is-missing');
+    const field = input.closest('.field[data-field]');
+    field?.classList.remove('has-error');
+    const err = $('#err-opponents');
+    if (err) { err.hidden = true; err.textContent = ''; }
+    const banner = $('#formError');
+    if (banner) banner.hidden = true;
+    updateDerivedResultUI();
+  });
   $('#f-category').addEventListener('change', () => { state.categoryTouched = true; });
   $('#f-game').addEventListener('input', (event) => {
     if (state.editingId || state.categoryTouched) return;
